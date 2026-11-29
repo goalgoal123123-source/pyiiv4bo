@@ -664,7 +664,7 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top0.map(hrow).join("")+rr0+tr0+'</table></div>'
 +'<h3 style="margin:14px 0 8px">'+esc(oc1)+' 首 20 名持倉者</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top1.map(hrow).join("")+rr1+tr1+'</table></div>'
-+'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）。兩張卡下面嘅綠色「（主隊總潛在利潤 − 客隊總潛在利潤）／市場 Volume」=（主隊總潛在利潤 − 客隊總潛在利潤）÷ 呢個市場嘅 trading volume，主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。每張卡「總潛在利潤」後面仲會顯示佢佔同場總投注嘅百分比（假使嗰邊勝出，呢個市場嘅總潛在利潤佔成場所有市場總投注幾多%）；得一個市場嘅賽事唔顯示。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（30 分鐘窗口）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；窗口成交少過 $100 唔出比值。'+covNote+'</div></div>';
++'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）。兩張卡下面嘅綠色「（主隊總潛在利潤 − 客隊總潛在利潤）／市場 Volume」=（主隊總潛在利潤 − 客隊總潛在利潤）÷ 呢個市場嘅 trading volume，主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。每張卡「總潛在利潤」後面仲會顯示佢佔同場總投注嘅百分比（假使嗰邊勝出，呢個市場嘅總潛在利潤佔成場所有市場總投注幾多%）；得一個市場嘅賽事唔顯示。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（30 分鐘窗口）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；窗口成交少過 $100 唔出比值。'+covNote+'</div></div>';
 const wallets=[...new Set([...top0,...top1].map(h=>h.proxy_wallet).filter(Boolean))];
 loadAvgPrices(wallets).then(()=>loadRestStats(m.cond,{0:all0,1:all1},evVol)).then(tp=>{
 if(CURRENT_COND!==m.cond)return;
@@ -786,12 +786,16 @@ for(let i=0;i<n;i++){const o=(i===j)?0:1;s+=sides[i][o].profit;if(sides[i][o].pa
 return {total:s,partial:part};};
 const red=x=>"<span style='font-size:16px;font-weight:700;color:#f85149'>"+x+"</span>";
 const fillAdj=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprof[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
+/* 三個結果嘅修正總潛在利潤，金額最低嗰個（打和就幾個都有）加藍色粗體 ✓。 */
+const totals=group.markets.map((mk,i)=>worldTotal(i));
+const minTotal=Math.min.apply(null,totals.map(w=>w.total));
+const blueTick="<span style='font-size:16px;font-weight:700;color:#60a5fa'> ✓</span>";
+const fmtAdj=i=>red(fmtUSD(totals[i].total)+(totals[i].partial?"*":""))+(totals[i].total===minTotal?blueTick:"");
 /* Yes 卡：呢個市場 Yes 勝出嗰個結果嘅修正總潛在利潤。 */
-const w0=worldTotal(group.idx);
-fillAdj(0,"修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）："+red(fmtUSD(w0.total)+(w0.partial?"*":"")));
+fillAdj(0,"修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）："+fmtAdj(group.idx));
 /* No 卡：其餘結果（No 勝出有兩種可能：3 個結果就兩個，2 個結果就一個）。 */
 const others=group.markets.map((mk,i)=>i).filter(i=>i!==group.idx);
-fillAdj(1,"修正總潛在利潤："+others.map(i=>{const w=worldTotal(i);return "（"+esc(group.markets[i].label)+"）"+red(fmtUSD(w.total)+(w.partial?"*":""));}).join("；"));}
+fillAdj(1,"修正總潛在利潤："+others.map(i=>"（"+esc(group.markets[i].label)+"）"+fmtAdj(i)).join("；"));}
 refreshTraderEditor();
 /* ---------- oddspedia ---------- */
 (function(){
