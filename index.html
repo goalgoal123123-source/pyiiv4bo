@@ -164,6 +164,119 @@ const SPORTS_DAYS=7;
 let SPORTS_DATA=[];
 let SPORTS_COLLAPSED={};
 let SPORTS_LOADING=false;
+// ---- ESPN live scores (non-tennis) ----
+// ESPN hidden API (gist akeaswaran/b48b02f1c94f873c6655e7129910fc3b): site.api.espn.com scoreboard, CORS *.
+const ESPN_LEAGUES={
+  "english premier league":"soccer/eng.1","premier league":"soccer/eng.1",
+  "la liga":"soccer/esp.1","spanish la liga":"soccer/esp.1",
+  "bundesliga":"soccer/ger.1","german bundesliga":"soccer/ger.1",
+  "serie a":"soccer/ita.1","italian serie a":"soccer/ita.1",
+  "ligue 1":"soccer/fra.1","french ligue 1":"soccer/fra.1",
+  "uefa champions league":"soccer/uefa.champions","champions league":"soccer/uefa.champions",
+  "uefa europa league":"soccer/uefa.europa","europa league":"soccer/uefa.europa",
+  "afc champions league elite":"soccer/afc.champions","afc champions league":"soccer/afc.champions",
+  "copa libertadores":"soccer/conmebol.libertadores",
+  "eredivisie":"soccer/ned.1","dutch eredivisie":"soccer/ned.1",
+  "primeira liga":"soccer/por.1","portuguese primeira liga":"soccer/por.1",
+  "scottish premiership":"soccer/sco.1",
+  "major league soccer":"soccer/usa.1","mls":"soccer/usa.1",
+  "brasileirao":"soccer/bra.1","liga mx":"soccer/mex.1",
+  "nba":"basketball/nba",
+  "college basketball":"basketball/mens-college-basketball",
+  "women's college basketball":"basketball/womens-college-basketball",
+  "mens college basketball":"basketball/mens-college-basketball",
+  "womens college basketball":"basketball/womens-college-basketball",
+  "nfl":"football/nfl",
+  "college football":"football/college-football","ncaaf":"football/college-football",
+  "nhl":"hockey/nhl",
+  "mlb":"baseball/mlb","major league baseball":"baseball/mlb"
+};
+const ESPN_CACHE={};
+const ESPN_TTL=60000;
+function espnNormTokens(s){
+  s=String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const drop={fc:1,sc:1,afc:1,cf:1,ac:1,bk:1,"if":1,fk:1,sk:1,as:1,club:1};
+  return s.split(" ").filter(function(t){return t&&!drop[t];});
+}
+function espnTeamMatch(a,b){
+  const ta=espnNormTokens(a),tb=espnNormTokens(b);
+  if(!ta.length||!tb.length)return false;
+  const sa={},sb={};
+  ta.forEach(function(t){sa[t]=1;});tb.forEach(function(t){sb[t]=1;});
+  const ka=Object.keys(sa),kb=Object.keys(sb);
+  if(ka.length===kb.length&&ka.every(function(t){return sb[t];}))return true;
+  const sub=ka.every(function(t){return sb[t];})||kb.every(function(t){return sa[t];});
+  if(!sub)return false;
+  const shared=ka.filter(function(t){return sb[t];});
+  return shared.some(function(t){return t.length>=3;});
+}
+function espnPairMatch(p0,p1,e0,e1){
+  return (espnTeamMatch(p0,e0)&&espnTeamMatch(p1,e1))||(espnTeamMatch(p0,e1)&&espnTeamMatch(p1,e0));
+}
+async function espnFetchLeague(slug){
+  const now=Date.now();
+  const c=ESPN_CACHE[slug];
+  if(c&&now-c.at<ESPN_TTL&&c.events)return c.events;
+  if(c&&c.promise)return c.promise;
+  const pr=(async function(){
+    let evs=[];
+    try{
+      const d=await api("https://site.api.espn.com/apis/site/v2/sports/"+slug+"/scoreboard");
+      evs=(d&&d.events)||[];
+    }catch(e){evs=[];}
+    ESPN_CACHE[slug]={at:Date.now(),events:evs};
+    return evs;
+  })();
+  ESPN_CACHE[slug]={at:now,events:null,promise:pr};
+  return pr;
+}
+function espnLeagueFor(item){
+  const lg=String(item.league||"").toLowerCase().trim();
+  if(ESPN_LEAGUES[lg])return ESPN_LEAGUES[lg];
+  for(const k in ESPN_LEAGUES){if(lg.indexOf(k)>=0)return ESPN_LEAGUES[k];}
+  return null;
+}
+async function espnScoreFor(item){
+  if(!item||!item.live||item.sport==="tennis")return null;
+  const teams=item.teams||[];
+  if(teams.length<2)return null;
+  const slug=espnLeagueFor(item);
+  if(!slug)return null;
+  const evs=await espnFetchLeague(slug);
+  for(const e of evs){
+    const comps=(e.competitions||[])[0];
+    const cs=(comps&&comps.competitors)||[];
+    if(cs.length<2)continue;
+    const n0=(cs[0].team||{}).displayName||(cs[0].team||{}).shortDisplayName||"";
+    const n1=(cs[1].team||{}).displayName||(cs[1].team||{}).shortDisplayName||"";
+    if(!espnPairMatch(teams[0],teams[1],n0,n1))continue;
+    const s0=cs[0].score,s1=cs[1].score;
+    if(s0==null||s1==null)return null;
+    const m0=espnTeamMatch(teams[0],n0);
+    const a=m0?s0:s1;
+    const b=m0?s1:s0;
+    const detail=(((e.status||{}).type||{}).detail)||"";
+    return a+"-"+b+(detail?" \u00b7 "+detail:"");
+  }
+  return null;
+}
+async function espnPopulate(){
+  const bySlug={};
+  SPORTS_DATA.forEach(function(g){
+    if(SPORTS_COLLAPSED[g.slug])return;
+    g.items.forEach(function(it){
+      if(it.live&&it.sport!=="tennis"&&!it.score)bySlug[it.eventSlug]=it;
+    });
+  });
+  const keys=Object.keys(bySlug);
+  if(!keys.length)return;
+  await Promise.all(keys.map(function(k){
+    return espnScoreFor(bySlug[k]).then(function(sc){
+      if(sc==null)return;
+      document.querySelectorAll('.sp-score[data-ev="'+k+'"]').forEach(function(el){el.textContent=sc;});
+    }).catch(function(){});
+  }));
+}
 function spKickoff(e){const s=e.startTime||e.endDate||"";const t=Date.parse(s);return isNaN(t)?null:t;}
 function spFmtTime(t){
   const d=new Date(t),now=new Date();
@@ -226,6 +339,7 @@ async function loadSports(manual){
         vol:parseFloat(e.volume)||0,
         eventSlug:e.slug,
         score:(typeof e.score==="string"?e.score:""),
+        teams:(e.teams||[]).map(function(tm){return tm.name||"";}),
         markets:mkts.map(function(m){
           return {eventTitle:title,eventSlug:e.slug,live:isLive,cond:m.conditionId,question:m.question||title,
             outcomes:parseJSON(m.outcomes,["Yes","No"]),prices:parseJSON(m.outcomePrices,[]).map(Number),
@@ -239,6 +353,7 @@ async function loadSports(manual){
   SPORTS_DATA=groups;
   for(const g of groups){if(!(g.slug in SPORTS_COLLAPSED))SPORTS_COLLAPSED[g.slug]=true;}
   renderSports();
+  espnPopulate();
   if(meta){
     const total=groups.reduce(function(n,g){return n+g.items.length;},0);
     const liveN=groups.reduce(function(n,g){return n+g.items.filter(function(x){return x.live;}).length;},0);
@@ -254,12 +369,12 @@ function renderSports(){
     const liveN=g.items.filter(function(x){return x.live;}).length;
     const rows=collapsed?"":g.items.map(function(it,ii){
       const timeHtml=it.live?'<span class="sp-time live">🔴 即場</span>':'<span class="sp-time">'+esc(spFmtTime(it.startTime))+'</span>';
-      return '<div class="sp-row" onclick="openSportsEvent('+gi+','+ii+')"><div class="sp-top"><span class="sp-title">'+esc(it.title)+'</span>'+timeHtml+'</div><div class="sp-sub"><span>'+esc(it.league)+'</span>'+(it.live&&it.score?'<span style="color:#f85149;font-weight:700">'+esc(it.score)+'</span>':'')+'<span>Volume '+fmtUSD(it.vol)+'</span></div></div>';
+      return '<div class="sp-row" onclick="openSportsEvent('+gi+','+ii+')"><div class="sp-top"><span class="sp-title">'+esc(it.title)+'</span>'+timeHtml+'</div><div class="sp-sub"><span>'+esc(it.league)+'</span>'+(it.live&&it.score?'<span style="color:#f85149;font-weight:700">'+esc(it.score)+'</span>':'')+(it.live&&!it.score&&it.sport!=="tennis"?'<span class="sp-score" data-ev="'+esc(it.eventSlug)+'" style="color:#f85149;font-weight:700"></span>':'')+'<span>Volume '+fmtUSD(it.vol)+'</span></div></div>';
     }).join("");
     return '<div class="sp-group"><div class="sp-head" onclick="toggleSportGroup(\''+g.slug+'\')"><span>'+esc(g.label)+'</span><span class="cnt">'+(liveN?liveN+" 場即場 · ":"")+g.items.length+" 場 "+(collapsed?"▸":"▾")+'</span></div>'+rows+'</div>';
   }).join("");
 }
-function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();}
+function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();espnPopulate();}
 async function openSportsEvent(gi,ii){
   const g=SPORTS_DATA[gi];if(!g)return;
   const it=g.items[ii];if(!it)return;
