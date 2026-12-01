@@ -413,6 +413,8 @@ btn.disabled=false;btn.textContent="搜尋市場";}
 /* 大額交易警示：單筆 ≥ 50,000 shares 嘅買入／賣出；買入嗰陣交易者持有對家倉位嘅，歸入「對家大額買入」（唔重複出兩則）。
    警示存喺瀏覽器 localStorage（每市場一個 key），按 transaction_hash 去重，累積保留，唔會因為成交滑出最近 1000 筆窗口而消失。 */
 const ALERT_MIN_SHARES=50000,ALERT_MAX_STORE=100;
+/* 做市商啟發式門檻（頂層定義，openMarket 同 fetchSideProfitsBoth 共用；之前只喺 openMarket 入面定義，令頂層嘅 fetchSideProfitsBoth 拋 ReferenceError，修正總潛在利潤成行顯示「未能計算」——2026-12-01 實測捉到）。 */
+const MM_MIN_BOTH_SHARES=100,MM_MIN_BOTH_RATIO=0.10,MM_MIN_TWOWAY_TRADES=5;
 function loadStoredAlerts(cond){try{const a=JSON.parse(localStorage.getItem("pm_alerts_"+cond)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
 function saveStoredAlerts(cond,arr){try{localStorage.setItem("pm_alerts_"+cond,JSON.stringify(arr.slice(0,ALERT_MAX_STORE)));}catch(e){}}
 function clearAlerts(){if(!CURRENT_COND)return;try{localStorage.removeItem("pm_alerts_"+CURRENT_COND);}catch(e){}refreshMarket();}
@@ -537,7 +539,6 @@ const rest0=all0.slice(20),rest1=all1.slice(20);
    (b) 喺已讀成交窗口內高頻雙向買賣（兩邊 outcome 都有成交，或同一 outcome 又買又賣，合共 ≥5 筆）。
    會計恆等式：Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；
    過濾後嘅差額反映被濾走錢包嘅淨持倉不平衡。公式：（散戶客隊股數 − 散戶主隊股數）／（散戶客隊股數 ＋ 散戶主隊股數）。 */
-const MM_MIN_BOTH_SHARES=100,MM_MIN_BOTH_RATIO=0.10,MM_MIN_TWOWAY_TRADES=5;
 const posByWallet={};
 for(const k in holdMap){const p=k.split("|");(posByWallet[p[0]]=posByWallet[p[0]]||{0:0,1:0})[+p[1]]=holdMap[k];}
 const mmWallets=new Set(),mmWhy={};
@@ -806,7 +807,7 @@ async function loadAdjustedProfits(cond,group,cur){
 const setAdjFail=()=>{document.querySelectorAll("#marketDetail span.adjprof").forEach(el=>{el.textContent="未能計算";});};
 const setAdjFailRet=()=>{document.querySelectorAll("#marketDetail span.adjprofret").forEach(el=>{el.textContent="未能計算";});};
 const n=group.markets.length;
-const jobs=group.markets.map((mk,i)=>i===group.idx?null:fetchSideProfitsBoth(mk.cond).catch(()=>null));
+const jobs=group.markets.map((mk,i)=>i===group.idx?null:fetchSideProfitsBoth(mk.cond).catch(e=>{console.error("fetchSideProfitsBoth failed",mk.cond,e);return null;}));
 const res=await Promise.all(jobs);
 if(CURRENT_COND!==cond)return;
 const sides=new Array(n),retSides=new Array(n);
