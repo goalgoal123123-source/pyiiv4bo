@@ -836,6 +836,7 @@ const others=group.markets.map((mk,i)=>i).filter(i=>i!==group.idx);
 if(okAll){
 const totals=group.markets.map((mk,i)=>worldTotal(sides,i));
 const minTotal=Math.min.apply(null,totals.map(w=>w.total));
+const fmtAdj=i=>red(fmtUSD(totals[i].total)+(totals[i].partial?"*":""))+(totals[i].total===minTotal?blueTick:"");
 const adjRow=(lbl,i)=>'<div class="prow"><span class="pl">'+lbl+'</span><span class="pv">'+fmtAdj(i)+'</span></div>';
 const fillAdj=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprof[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
 /* Yes 卡：呢個市場 Yes 勝出嗰個結果嘅修正總潛在利潤。 */
@@ -847,6 +848,7 @@ else setAdjFail();
 if(okRet){
 const totals=group.markets.map((mk,i)=>worldTotal(retSides,i));
 const minTotal=Math.min.apply(null,totals.map(w=>w.total));
+const fmtAdj=i=>red(fmtUSD(totals[i].total)+(totals[i].partial?"*":""))+(totals[i].total===minTotal?blueTick:"");
 const adjRowRet=(lbl,i)=>'<div class="prow"><span class="pl">'+lbl+'</span><span class="pv">'+fmtAdj(i)+'</span></div>';
 const fillAdjRet=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprofret[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
 fillAdjRet(0,adjRowRet("散戶修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）",group.idx));
