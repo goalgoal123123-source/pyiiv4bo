@@ -148,9 +148,9 @@ const SPORTS_LIST=[
   ["soccer","⚽ 足球",150,6],
   ["basketball","🏀 籃球",180,5],
   ["tennis","🎾 網球",240,8],
-  ["american-football","🏈 美式足球",210,3],
+  ["nfl","🏈 美式足球",210,3],
   ["baseball","⚾ 棒球",240,3],
-  ["ice-hockey","🏒 冰球",180,3],
+  ["hockey|nhl","🏒 冰球",180,3],
   ["mma","🥊 綜合格鬥",180,2],
   ["cricket","🏏 板球",360,3],
   ["table-tennis","🏓 乒乓球",60,6],
@@ -176,13 +176,16 @@ function spFmtTime(t){
 }
 async function spFetchSport(slug,maxPages,edMin,edMax){
   const out=[];
-  for(let p=0;p<maxPages;p++){
-    const url="https://gamma-api.polymarket.com/events?tag_slug="+slug+"&active=true&closed=false&limit=100&offset="+(p*100)+"&order=endDate&ascending=true&end_date_min="+encodeURIComponent(edMin)+"&end_date_max="+encodeURIComponent(edMax);
-    let evs;
-    try{evs=await api(url);}catch(e){break;}
-    if(!Array.isArray(evs)||!evs.length)break;
-    out.push.apply(out,evs);
-    if(evs.length<100)break;
+  const slugs=String(slug).split("|");
+  for(const sg of slugs){
+    for(let p=0;p<maxPages;p++){
+      const url="https://gamma-api.polymarket.com/events?tag_slug="+sg+"&active=true&closed=false&limit=100&offset="+(p*100)+"&order=endDate&ascending=true&end_date_min="+encodeURIComponent(edMin)+"&end_date_max="+encodeURIComponent(edMax);
+      let evs;
+      try{evs=await api(url);}catch(e){break;}
+      if(!Array.isArray(evs)||!evs.length)break;
+      out.push.apply(out,evs);
+      if(evs.length<100)break;
+    }
   }
   return out;
 }
@@ -206,7 +209,9 @@ async function loadSports(manual){
     for(const e of r.evs){
       if(!e||!e.slug||seen[e.slug])continue;
       const title=e.title||"";
-      if(title.indexOf(" - ")>=0)continue;
+      if(slug==="esports"){
+        if(title.indexOf(" vs ")<0&&title.indexOf(" vs. ")<0)continue;
+      }else if(title.indexOf(" - ")>=0)continue;
       if(!e.sport)continue;
       const t=spKickoff(e);
       if(t==null||t<winStart||t>winEnd)continue;
@@ -228,7 +233,7 @@ async function loadSports(manual){
         })
       });
     }
-    items.sort(function(a,b){return ((b.live?1:0)-(a.live?1:0))||(a.startTime-b.startTime);});
+    items.sort(function(a,b){const la=a.live?1:0,lb=b.live?1:0;if(la!==lb)return lb-la;if(la)return (b.vol||0)-(a.vol||0);return a.startTime-b.startTime;});
     if(items.length)groups.push({slug:slug,label:label,items:items});
   }
   SPORTS_DATA=groups;
