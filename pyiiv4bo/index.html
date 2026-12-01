@@ -65,12 +65,11 @@ textarea{width:100%;min-height:90px;font-family:monospace;font-size:12px;margin-
 .win-table td,.win-table th{text-align:right}
 .win-table td:first-child,.win-table th:first-child{text-align:left}
 footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px 360px;gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 
-@media(max-width:1400px){.cols{grid-template-columns:minmax(0,1fr) 380px}.col-sports{grid-column:1/-1}}
+@media(max-width:1400px){.cols{grid-template-columns:1fr}.col-sports{grid-column:1/-1}}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}}
 .col-left{min-width:0}
-.col-right{min-width:0}
 .col-sports{min-width:0}
 /* 體育賽事欄 */
 #sp-panel .sp-group{margin-bottom:10px}
@@ -93,66 +92,11 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
 
 
 
-#op-panel { --dim:#9aa5bd; --card2:#222c42; --red:#f85149; --gold:#d29922; }
-
-  
-  
-  
-  
-  #op-panel .sub { color:var(--dim); font-size:12px; margin-bottom:10px; }
-  #op-panel .tabs { display:flex; gap:8px; margin:10px 0; }
-  #op-panel .tab { padding:8px 18px; border-radius:20px; border:1px solid var(--line); background:var(--card); color:var(--txt); font-size:14px; cursor:pointer; }
-  #op-panel .tab.active { background:#1f6feb; border-color:#1f6feb; }
-  #op-panel .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 12px; }
-  #op-panel .chip { padding:5px 12px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--dim); font-size:12px; cursor:pointer; }
-  #op-panel .chip.active { background:var(--card2); color:var(--txt); border-color:var(--acc); }
-  #op-panel .meta { display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:12px; margin:6px 0; }
-  #op-panel .refresh-btn { background:var(--card2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }
-  #op-panel .match { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; cursor:pointer !important; }
-#op-panel #op-matchList .match { cursor:pointer !important; }
-  #op-panel .match:hover { border-color:var(--acc); }
-  #op-panel .m-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--dim); margin-bottom:6px; }
-  #op-panel .live-dot { color:var(--red); font-weight:bold; }
-  #op-panel .m-teams { font-size:15px; font-weight:600; }
-  #op-panel .m-score { float:right; font-size:16px; font-weight:700; color:var(--gold); }
-  #op-panel .m-league { font-size:12px; color:var(--dim); margin-top:4px; }
-  #op-panel .badge { display:inline-block; background:var(--card2); border-radius:6px; padding:1px 7px; font-size:11px; margin-right:6px; }
-  #op-panel .badge.friendly { background:rgba(59,130,246,.2); color:#60a5fa; font-weight:700; }
-  /* odds panel */
-  #op-oddsPanel { display:none; margin-top:12px; border-top:1px solid var(--line); padding-top:12px; }
-  #op-oddsPanel.open { display:block; }
-  #op-panel .sheet { background:var(--bg); max-width:900px; margin:4vh auto; border:1px solid var(--line); border-radius:14px; max-height:92vh; overflow-y:auto; padding:16px; }
-  #op-panel .sheet h2 { font-size:17px; margin-bottom:2px; }
-  #op-panel .close { float:right; background:var(--card2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:13px; }
-  #op-panel .g-tabs, #op-panel .p-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 6px; }
-  #op-panel .g-tab, #op-panel .p-tab { padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--dim); font-size:12px; cursor:pointer; }
-  #op-panel .g-tab.active, #op-panel .p-tab.active { background:#1f6feb; color:#fff; border-color:#1f6feb; }
-  table.odds { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
-  #op-panel .tbl-wrap { overflow-x:auto; }
-  table.odds th, table.odds td { padding:7px 6px; border-bottom:1px solid var(--line); text-align:right; }
-  table.odds th:first-child, table.odds td:first-child { text-align:left; }
-  table.odds th { color:var(--dim); font-weight:500; font-size:11px; }
-  td.best { color:var(--acc); font-weight:700; }
-  #op-panel .up { color:var(--acc); font-size:10px; } .dn { color:var(--red); font-size:10px; }
-  #op-panel .payout { color:var(--dim); font-size:11px; }
-  #op-panel .loading, #op-panel .empty { text-align:center; color:var(--dim); padding:30px 0; }
-  #op-panel .foot { color:var(--dim); font-size:11px; margin:18px 0 8px; text-align:center; line-height:1.7; }
-  #op-panel .err { background:#3a1d1d; border:1px solid var(--red); border-radius:8px; padding:10px; font-size:13px; margin:10px 0; }
-  /* handicap lines + movements */
-  #op-panel .line-head { font-size:12px; color:var(--dim); margin:14px 0 2px; }
-  #op-panel .line-head .mainline { color:var(--gold); border:1px solid var(--gold); border-radius:6px; padding:0 6px; font-size:10px; margin-left:6px; }
-  th .open-lbl { display:block; font-size:10px; color:var(--dim); font-weight:400; margin-top:2px; }
-  #op-panel .mov { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:10px 0; }
-  #op-panel .mov-head { font-size:13px; font-weight:600; margin-bottom:6px; cursor:pointer; user-select:none; }
-  #op-panel .mov-stats { display:flex; gap:10px 16px; flex-wrap:wrap; font-size:12px; color:var(--dim); margin:6px 0; line-height:1.8; }
-  #op-panel .mov-stats b { font-weight:600; }
-  #op-movSel { background:#1b2436; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:3px 6px; font-size:12px; max-width:170px; vertical-align:middle; }
-
 </style>
 </head>
 <body>
 <h1>Polymarket 持倉追蹤</h1>
-<div class="sub">唯讀 Polymarket 官方公開 API（data-api / gamma-api），唔儲存錢包憑證，亦唔提供交易功能。右欄為 Oddspedia 莊家賠率（第三方數據，只供參考）；最右欄為 Polymarket 體育賽事（即場＋未來 7 日）。</div>
+<div class="sub">唯讀 Polymarket 官方公開 API（data-api / gamma-api），唔儲存錢包憑證，亦唔提供交易功能。右欄為 Polymarket 體育賽事（即場＋未來 7 日）。</div>
 <div class="cols">
 <div class="col-left">
 <div id="viewSearch">
@@ -167,45 +111,18 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
 <div id="searchResults"></div>
 </div>
 </div>
-<div class="col-right">
 
-<div class="op-panel" id="op-panel">
-<h2>🏟️ Oddspedia 莊家賠率 <span class="tag open">第三方數據</span></h2>
-<div class="desc">經 Oddspedia API 即時拎取（UK+US 地區合併）。<b>第三方數據，只供參考。</b></div>
-<div class="tabs">
-<button class="tab active" id="op-tabLive">🔴 即時</button>
-<button class="tab" id="op-tabPre">🕐 即將開賽</button>
-</div>
-<div class="chips" id="op-sportChips"></div>
-<div class="meta"><span id="op-listMeta">載入中…</span><button class="refresh-btn" id="op-btnRefresh">↻</button></div>
-<div id="op-oddsPanel">
-<button class="close" id="op-btnClose">✕ 關閉</button>
-<button class="refresh-btn" id="op-btnOddsRefresh" style="float:right;margin-right:8px">↻ 更新賠率</button>
-<button class="refresh-btn" id="op-btnPrematchToggle" style="float:right;margin-right:8px;display:none" onclick="togglePrematch()">睇賽前賠率</button>
-<h2 id="op-oddsTitle"></h2>
-<div class="sub" id="op-oddsSub"></div>
-<div class="g-tabs" id="op-groupTabs"></div>
-<div class="p-tabs" id="op-periodTabs"></div>
-<div id="op-movPanel"></div>
-<div id="op-oddsTable"></div>
-</div>
-<div id="op-matchList"></div>
-
-<div class="foot">數據來源：oddspedia.com（經 Cloudflare Worker 代理）· UK+US 地區合併 · 只供參考</div>
-</div>
-
-</div>
 <div class="col-sports">
 <div class="sp-panel" id="sp-panel">
 <h2>⚽ 體育賽事 <span class="tag open">Polymarket</span></h2>
-<div class="desc">Polymarket 全部體育賽事（即場＋未來 7 日），按運動分組、live 優先、開賽時間排序。撳入去睇市場詳情。</div>
+<div class="desc">Polymarket 全部體育賽事（即場＋未來 7 日），按運動分組、live 優先、開賽時間排序。撳入去喺左欄睇相關市場。</div>
 <div class="bar"><button onclick="loadSports(true)">↻ 更新賽事</button><span class="status" id="sp-meta" style="margin:0">載入中…</span></div>
 <div id="sp-list"></div>
 <div class="foot">數據來源：Polymarket 官方 Gamma API · 只顯示主盤（剔走半場／角球／更多市場等衍生盤）· 開賽時間為香港時間</div>
 </div>
 </div>
 </div>
-<footer>資料來源：Polymarket 官方 API（data-api.polymarket.com / gamma-api.polymarket.com）· 莊家賠率來自 Oddspedia（第三方，只供參考）· 頁面數據只在你撳更新時先會重新讀取</footer>
+<footer>資料來源：Polymarket 官方 API（data-api.polymarket.com / gamma-api.polymarket.com）· 頁面數據只在你撳更新時先會重新讀取</footer>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -295,7 +212,6 @@ async function loadSports(manual){
       if(t==null||t<winStart||t>winEnd)continue;
       const mkts=(e.markets||[]).filter(function(m){return m&&m.active&&!m.closed&&m.conditionId;});
       if(!mkts.length)continue;
-      const m=mkts[0];
       const isLive=(t<=now&&now<=t+liveMin*60000);
       seen[e.slug]=1;
       items.push({
@@ -303,15 +219,20 @@ async function loadSports(manual){
         league:(e.sport&&e.sport.name)||"",
         startTime:t,live:isLive,
         vol:parseFloat(e.volume)||0,
-        market:{eventTitle:title,eventSlug:e.slug,live:isLive,cond:m.conditionId,question:m.question||title,
-          outcomes:parseJSON(m.outcomes,["Yes","No"]),prices:parseJSON(m.outcomePrices,[]).map(Number),
-          tokens:parseJSON(m.clobTokenIds,[]),volume:parseFloat(m.volume)||0,endDate:m.endDateIso||m.endDate}
+        eventSlug:e.slug,
+        score:(typeof e.score==="string"?e.score:""),
+        markets:mkts.map(function(m){
+          return {eventTitle:title,eventSlug:e.slug,live:isLive,cond:m.conditionId,question:m.question||title,
+            outcomes:parseJSON(m.outcomes,["Yes","No"]),prices:parseJSON(m.outcomePrices,[]).map(Number),
+            tokens:parseJSON(m.clobTokenIds,[]),volume:parseFloat(m.volume)||0,endDate:m.endDateIso||m.endDate};
+        })
       });
     }
     items.sort(function(a,b){return ((b.live?1:0)-(a.live?1:0))||(a.startTime-b.startTime);});
     if(items.length)groups.push({slug:slug,label:label,items:items});
   }
   SPORTS_DATA=groups;
+  for(const g of groups){if(!(g.slug in SPORTS_COLLAPSED))SPORTS_COLLAPSED[g.slug]=true;}
   renderSports();
   if(meta){
     const total=groups.reduce(function(n,g){return n+g.items.length;},0);
@@ -328,19 +249,42 @@ function renderSports(){
     const liveN=g.items.filter(function(x){return x.live;}).length;
     const rows=collapsed?"":g.items.map(function(it,ii){
       const timeHtml=it.live?'<span class="sp-time live">🔴 即場</span>':'<span class="sp-time">'+esc(spFmtTime(it.startTime))+'</span>';
-      return '<div class="sp-row" onclick="openSportsEvent('+gi+','+ii+')"><div class="sp-top"><span class="sp-title">'+esc(it.title)+'</span>'+timeHtml+'</div><div class="sp-sub"><span>'+esc(it.league)+'</span><span>Volume '+fmtUSD(it.vol)+'</span></div></div>';
+      return '<div class="sp-row" onclick="openSportsEvent('+gi+','+ii+')"><div class="sp-top"><span class="sp-title">'+esc(it.title)+'</span>'+timeHtml+'</div><div class="sp-sub"><span>'+esc(it.league)+'</span>'+(it.live&&it.score?'<span style="color:#f85149;font-weight:700">'+esc(it.score)+'</span>':'')+'<span>Volume '+fmtUSD(it.vol)+'</span></div></div>';
     }).join("");
     return '<div class="sp-group"><div class="sp-head" onclick="toggleSportGroup(\''+g.slug+'\')"><span>'+esc(g.label)+'</span><span class="cnt">'+(liveN?liveN+" 場即場 · ":"")+g.items.length+" 場 "+(collapsed?"▸":"▾")+'</span></div>'+rows+'</div>';
   }).join("");
 }
 function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();}
-function openSportsEvent(gi,ii){
+async function openSportsEvent(gi,ii){
   const g=SPORTS_DATA[gi];if(!g)return;
-  const it=g.items[ii];if(!it||!it.market)return;
-  SEARCH_CACHE=[it.market];
-  $("searchResults").innerHTML='<div class="mkt" onclick="openMarket(0)"><div class="t">'+(it.live?'<span class="tag live">即場</span> ':'')+'<span class="tag open">進行中</span> '+esc(it.market.question)+'</div><div class="meta"><span>'+esc(it.market.prices.map(function(p,j){return (it.market.outcomes[j]||"")+" "+(isNaN(p)?"—":p.toFixed(2));}).join(" · "))+'</span><span>Volume '+fmtUSD(it.market.volume)+'</span></div></div>';
-  $("searchStatus").textContent="體育賽事："+it.title;
-  openMarket(0);
+  const it=g.items[ii];if(!it)return;
+  $("searchStatus").textContent="載入「"+it.title+"」相關市場…";
+  $("marketDetail").innerHTML="";
+  let mkts=(it.markets||[]).slice();
+  let score=it.score||"";
+  try{
+    const ev=await api("https://gamma-api.polymarket.com/events?slug="+encodeURIComponent(it.eventSlug));
+    const evObj=Array.isArray(ev)?ev[0]:ev;
+    if(evObj){
+      if(typeof evObj.score==="string")score=evObj.score;
+      const arr=(evObj.markets||[]).filter(function(m){return m&&m.active&&!m.closed&&m.conditionId;});
+      if(arr.length){
+        mkts=arr.map(function(m){
+          return {eventTitle:it.title,eventSlug:it.eventSlug,live:it.live,cond:m.conditionId,question:m.question||it.title,
+            outcomes:parseJSON(m.outcomes,["Yes","No"]),prices:parseJSON(m.outcomePrices,[]).map(Number),
+            tokens:parseJSON(m.clobTokenIds,[]),volume:parseFloat(m.volume)||0,endDate:m.endDateIso||m.endDate};
+        });
+      }
+    }
+  }catch(e){}
+  mkts.sort(function(a,b){return (b.volume||0)-(a.volume||0);});
+  SEARCH_CACHE=mkts;
+  $("searchStatus").textContent="體育賽事："+it.title+"（"+mkts.length+" 個相關市場，按 Volume 排列）";
+  $("searchResults").innerHTML=(it.live&&score?'<div class="note" style="color:#f85149;font-weight:700;font-size:15px">🔴 即場比數：'+esc(score)+'</div>':'')+(mkts.length?mkts.map(function(m,i){
+    const pr=m.prices.map(function(p,j){return esc((m.outcomes[j]||""))+" "+(isNaN(p)?"—":p.toFixed(2));}).join(" · ");
+    return '<div class="mkt" onclick="openMarket('+i+')"><div class="t">'+(m.live?'<span class="tag live">即場</span> ':'')+'<span class="tag open">進行中</span> '+esc(m.question)+'</div><div class="meta"><span>'+esc(pr)+'</span><span>Volume '+fmtUSD(m.volume)+'</span></div></div>';
+  }).join(""):'<div class="note">冇搵到進行中嘅相關市場</div>');
+  const sr=$("searchResults");if(sr)sr.scrollIntoView({behavior:"smooth",block:"start"});
 }
 /* ---------- market detail ---------- */
 let SEARCH_CACHE=[];
@@ -558,9 +502,9 @@ fetchChainDeltaOi(m.cond,1800).catch(()=>null)]);
 let oiVal=null;
 if(oiData){const r=(oiData.data&&oiData.data[0])||(Array.isArray(oiData)?oiData[0]:null);if(r&&r.value!=null)oiVal=+r.value;}
 /* 同場總投注：呢場比賽全部市場嘅 volume 總和（event 層級 volume 欄位已係總和；攞唔到就自己加埋啲市場 volume）。 */
-let evVol=null,evMarkets=[];
+let evVol=null,evMarkets=[],evScore="",evLive=false;
 if(evData){const ev=Array.isArray(evData)?evData[0]:evData;
-if(ev){evVol=parseFloat(ev.volume)||0;
+if(ev){if(typeof ev.score==="string")evScore=ev.score;if(ev.live===true)evLive=true;evVol=parseFloat(ev.volume)||0;
 if(Array.isArray(ev.markets)){evMarkets=ev.markets;
 if(!(evVol>0))evVol=ev.markets.reduce((a,x)=>a+(parseFloat(x.volume)||0),0);}}}
 /* 修正總潛在利潤：認同場勝平負結果市場（2 或 3 個），呢個市場係其中一個先計。 */
@@ -712,6 +656,7 @@ saveStoredAlerts(m.cond,allAlerts);
 const updTime=new Date().toLocaleString("zh-HK",{hour12:false});
 const covNote=(all0.length>=1000||all1.length>=1000)?"統計範圍：每邊最多 1000 名持倉者（holders API 上限），超過 1000 名嗰邊只計頭 1000 名。":"統計範圍："+esc(oc0)+" "+all0.length+" 名、"+esc(oc1)+" "+all1.length+" 名持倉者全部覆蓋（holders API 每邊每次最多返 1000 名）。";
 box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
++(((m.live||evLive)&&evScore)?'<div style="font-size:18px;color:#f85149;font-weight:700;margin:2px 0 8px">🔴 即場比數：'+esc(evScore)+'</div>':'')
 +'<div class="bar"><button class="ghost" onclick="closeMarket()" style="margin-right:8px">✕ 關閉</button><button class="ghost" onclick="refreshMarket()">更新市場數據</button><span class="status">撳按鈕重新讀取持倉者及成交數據</span><span class="status">數據更新時間：'+updTime+'</span></div>'
 +'<div style="font-size:14px;color:#60a5fa;font-weight:700;line-height:1.7;margin-bottom:8px">請教Gemini適合的注碼（參考：market volume 的 0.5% = '+fmtUSD(m.volume*0.005)+'）<br>籃球只參與NBA(第4節)，NCAAB(下半場尾部)，不參與OT，且比數窄及利潤闊，+100或以下才入手<br>適當時收手，留得青山在，哪怕無柴燒！<br>absolute value重要過比例value上的變化trend.</div>'
 +'<div class="meta" style="font-size:12px;color:var(--mut);margin-bottom:10px">Volume '+fmtUSD(m.volume)+(evVol!=null&&evVol>m.volume+0.01?' · 同場總投注 <span style="color:#f85149;font-weight:700">'+fmtUSD(evVol)+'</span>':'')+(m.endDate?' · 結算 '+esc(String(m.endDate).slice(0,10)):'')+'</div>'
@@ -910,809 +855,7 @@ const fillAdjRet=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjpr
 fillAdjRet(0,adjRowRet("散戶修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）",group.idx));
 fillAdjRet(1,others.length===1?adjRowRet("散戶修正總潛在利潤（"+esc(group.markets[others[0]].label)+"）",others[0]):'<div class="prow"><span class="pl">散戶修正總潛在利潤</span></div>'+others.map(i=>'<div class="prow sub"><span class="pl">'+esc(group.markets[i].label)+'</span><span class="pv">'+fmtAdj(i)+'</span></div>').join(""));}
 else setAdjFailRet();}
-/* ---------- oddspedia ---------- */
-(function(){
-"use strict";
 
-const API = 'https://oddspedia-proxy.goalgoal123123.workers.dev/';
-const SPORT_EMOJI = {football:'⚽',tennis:'🎾',basketball:'🏀',baseball:'⚾','ice-hockey':'🏒','american-football':'🏈',cricket:'🏏',volleyball:'🏐',handball:'🤾',darts:'🎯','table-tennis':'🏓','mixed-martial-arts':'🥊'};
-const SPORT_ZH = {football:'足球',tennis:'網球',basketball:'籃球',baseball:'棒球','ice-hockey':'冰球','american-football':'美式足球',cricket:'板球',volleyball:'排球',handball:'手球',darts:'飛鏢','table-tennis':'乒乓球','mixed-martial-arts':'綜合格鬥'};
-const WAY_COLORS = ['#3fb950','#1f6feb','#d29922','#f85149','#a371f7','#39c5cf'];
-
-let mode = 'live';           // live | pre
-let sportFilter = '';
-let matches = [];
-let oddsTimer = null, listTimer = null;
-let cur = { matchKey:null, inplay:1, groups:[], gi:0, pi:0, title:'', internalId:null, groupCache:{}, movCache:{} };
-
-// 唔加 X-Requested-With，避免 CORS preflight（API 冇 allow 呢個 header）
-const wait = ms => new Promise(res => setTimeout(res, ms));
-async function api2(path, params, tries) {
-  params = Object.assign({language:'en'}, params || {});
-  const q = new URLSearchParams(params).toString();
-  tries = tries || 0;
-  let r;
-  try {
-    r = await fetch(API + path + '?' + q, {headers:{'Accept':'application/json'}});
-  } catch(e) {
-    if (tries < 2) { await wait(1200 * (tries + 1)); return api2(path, params, tries + 1); }
-    throw e;
-  }
-  if (!r.ok) {
-    // oddspedia 會間歇性 403/429（限流 Worker 出口 IP），等一陣自動重試
-    if (tries < 2 && (r.status === 403 || r.status === 429 || r.status >= 500)) {
-      await wait(1200 * (tries + 1));
-      return api2(path, params, tries + 1);
-    }
-    throw new Error('HTTP ' + r.status);
-  }
-  return r.json();
-}
-const pad = n => String(n).padStart(2,'0');
-function isoZ(d){ return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+'Z'; }
-// "2026-10-01 09:30:00+00" -> Date (UTC)
-function parseMD(s){ return new Date(s.replace(' ', 'T').replace(/\+00$/, 'Z')); }
-function fmtHKT(s){
-  const d = parseMD(s);
-  return pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
-}
-function fmtHKTts(ts){ const d = new Date(ts); return pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
-function sportName(slug){ return (SPORT_EMOJI[slug]||'🏅')+' '+(SPORT_ZH[slug]||slug); }
-
-/* ---------- 賽事名錄：getMatchList 只返 league_id／category_id，名要另外問 getLeagues ---------- */
-let LEAGUE_DIR=null; /* Map league_id -> {league, category} */
-function isFriendlyLeague(name){ return /friendl/i.test(name||''); }
-async function getLeagueDir(){
-  if(LEAGUE_DIR) return LEAGUE_DIR;
-  try{
-    const raw=localStorage.getItem('op-leagues-v1');
-    if(raw){ const c=JSON.parse(raw); if(c&&Date.now()-c.t<24*3600*1000&&c.map){ LEAGUE_DIR=new Map(Object.entries(c.map).map(([k,v])=>[+k,v])); return LEAGUE_DIR; } }
-  }catch(e){}
-  const j=await api2('getLeagues',{geoCode:'US'});
-  const map=new Map();
-  for(const l of (j.data||[])){ map.set(+l.id,{league:l.league_name||'',category:l.category_name||''}); }
-  LEAGUE_DIR=map;
-  try{ localStorage.setItem('op-leagues-v1',JSON.stringify({t:Date.now(),map:Object.fromEntries(map)})); }catch(e){}
-  return map;
-}
-function resolveComp(m,dir){
-  if(!dir) return;
-  const e=dir.get(+m.league_id);
-  if(e){ if(!m.league_name) m.league_name=e.league; if(!m.category_name) m.category_name=e.category; }
-}
-/* 賽事標示：國家（category，World 唔顯示）＋友誼賽 badge（league 名含 Friendly） */
-function compLabel(m){
-  const friendly=isFriendlyLeague(m.league_name);
-  const cat=(m.category_name&&m.category_name!=='World')?m.category_name:'';
-  return {cat:cat, friendly:friendly};
-}
-
-async function loadList(){
-  const box = document.getElementById('op-matchList');
-  const meta = document.getElementById('op-listMeta');
-  box.innerHTML = '<div class="loading">載入中…</div>';
-  try {
-    let params = {geoCode:'US', page:1, perPage:100};
-    if (mode === 'live') {
-      params.status = 'inplay';
-      if (sportFilter) params.sport = sportFilter;   // sport 篩選只支援 inplay
-    } else {
-      const now = new Date();
-      params.status = 'prematch';
-      params.sortBy = 'by-time'; params.excludeSpecialStatus = 1; params.popularLeaguesOnly = 0;
-      params.startDate = isoZ(now);
-      params.endDate = isoZ(new Date(now.getTime() + 48*3600*1000));
-    }
-    const [j, dir] = await Promise.all([
-      api2('getMatchList', params),
-      Promise.race([getLeagueDir().catch(()=>null), wait(6000).then(()=>null)])
-    ]);
-    let ml = (j.data && j.data.matchList) || [];
-    ml.forEach(m=>resolveComp(m,dir));
-    if (sportFilter) ml = ml.filter(m => m.sport_slug === sportFilter);
-    // prematch 按時間排序
-    ml.sort((a,b) => mode==='live' ? 0 : (parseMD(a.md) - parseMD(b.md)));
-    matches = ml;
-    renderChips(ml);
-    if (!ml.length) { box.innerHTML = '<div class="empty">暫時冇比賽</div>'; }
-    else box.innerHTML = ml.map((m,i) => {
-      const live = mode==='live';
-      const score = (live && m.hscore!=null && m.ascore!=null) ? `<span class="m-score">${m.hscore} - ${m.ascore}</span>` : '';
-      const status = live
-        ? `<span class="live-dot">● LIVE</span> ${m.inplay_status||''}`
-        : fmtHKT(m.md);
-      const comp = compLabel(m);
-      const compTxt = comp.cat + (comp.cat&&comp.friendly?' ':'') + (comp.friendly?'<span class="badge friendly">友誼賽</span>':'');
-      return `<div class="match" data-i="${i}">
-        <div class="m-top"><span>${status}</span><span>${m.league_name||''}</span></div>
-        <div class="m-teams">${m.ht} <span style="color:var(--dim)">vs</span> ${m.at}${score}</div>
-        <div class="m-league"><span class="badge">${sportName(m.sport_slug)}</span>${compTxt}</div>
-      </div>`;
-    }).join('');
-    // 用事件委託代替逐個綁定（更穩陣，re-render 都唔會甩）
-    if (!box.dataset.delegated) {
-      box.dataset.delegated = '1';
-      box.addEventListener('click', e => {
-        const card = e.target.closest('.match');
-        if (card && card.dataset.i !== undefined) {
-          openOdds(+card.dataset.i);
-        }
-      });
-    }
-    const total = (j.data && j.data.matches_count) || ml.length;
-    meta.textContent = `共 ${total} 場（已載入 ${ml.length} 場）· 更新於 ${new Date().toLocaleTimeString('zh-HK',{hour12:false})}`;
-  } catch(e) {
-    box.innerHTML = `<div class="err">載入失敗：${e.message}<br>可能係網絡問題或 oddspedia 限流，撳「重新載入」再試。</div>`;
-    meta.textContent = '載入失敗';
-  }
-}
-
-function renderChips(ml){
-  const box = document.getElementById('op-sportChips');
-  const counts = {};
-  ml.forEach(m => counts[m.sport_slug] = (counts[m.sport_slug]||0)+1);
-  const sports = Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
-  let html = `<button class="chip${!sportFilter?' active':''}" data-s="">全部 (${ml.length})</button>`;
-  html += sports.map(s => `<button class="chip${sportFilter===s?' active':''}" data-s="${s}">${sportName(s)} (${counts[s]})</button>`).join('');
-  box.innerHTML = html;
-  box.querySelectorAll('.chip').forEach(c => c.onclick = () => { sportFilter = c.dataset.s; loadList(); });
-}
-
-/* ---------- 賠率表：逐個市場 (oddGroupId) 拎 + 走勢 ---------- */
-async function openOdds(i){
-  try {
-  const m = matches[i];
-  if (!m) { console.error('openOdds: match not found at index', i); return; }
-  if(!m.league_name){ const dir=await getLeagueDir().catch(()=>null); resolveComp(m,dir); }
-  cur = { matchKey: m.match_key, inplay: mode==='live'?1:0, groups:[], gi:0, pi:0, prematchGroups:[], showingPrematch:false, md: m.md,
-          title: `${m.ht} vs ${m.at}`, internalId:null, groupCache:{}, movCache:{} };
-  document.getElementById('op-oddsTitle').textContent = cur.title;
-  const comp = compLabel(m);
-  const subParts=[sportName(m.sport_slug)];
-  if(comp.cat) subParts.push(comp.cat);
-  if(m.league_name) subParts.push(m.league_name);
-  if(comp.friendly) subParts.push('友誼賽');
-  subParts.push(mode==='live' ? ('LIVE '+(m.hscore)+' - '+(m.ascore)) : fmtHKT(m.md)+' 開賽');
-  document.getElementById('op-oddsSub').textContent = subParts.join(' · ');
-  document.getElementById('op-oddsPanel').classList.add('open');
-  // 確保面板喺可視範圍內（尤其手機單欄 layout）
-  setTimeout(() => {
-    const p = document.getElementById('op-oddsPanel');
-    if (p && p.classList.contains('open')) p.scrollIntoView({behavior:'smooth', block:'start'});
-  }, 100);
-  document.getElementById('op-groupTabs').innerHTML = '';
-  document.getElementById('op-periodTabs').innerHTML = '';
-  document.getElementById('op-movPanel').innerHTML = '';
-  document.getElementById('op-oddsTable').innerHTML = '<div class="loading">載入賠率中…</div>';
-  await loadGroups();
-  // 隱藏切換掣先，等 pre-match 背景載完再顯示
-  const ptBtn = document.getElementById('op-btnPrematchToggle');
-  if (ptBtn) ptBtn.style.display = 'none';
-  clearInterval(oddsTimer);
-  oddsTimer = setInterval(() => loadGroupOdds(true), 20000);
-  } catch(e) {
-    console.error('openOdds failed:', e);
-    document.getElementById('op-oddsTable').innerHTML = '<div class="err">載入失敗：' + e.message + '</div>';
-  }
-}
-
-// 莊家地區：UK 莊家最多，US 作補充；並行拎兩個地區再按莊家名合併
-const GEO_LIST = ['UK', 'US'];
-
-async function fetchOddsMerged(params){
-  const results = await Promise.all(GEO_LIST.map(geo =>
-    api2('getMatchOdds', Object.assign({}, params, {geoCode: geo, bookmakerGeoCode: geo})).catch(() => null)
-  ));
-  const ok = results.filter(Boolean);
-  if (!ok.length) throw new Error('HTTP failed');
-  let merged = ok[0];
-  for (let i = 1; i < ok.length; i++) merged = mergeOddsData(merged, ok[i]);
-  return merged;
-}
-
-function mergePeriodOdds(o1, o2){
-  if (Array.isArray(o1) && Array.isArray(o2)) {
-    const seen = new Set(o1.map(o => o.bookie_name));
-    o2.forEach(o => { if (o && !seen.has(o.bookie_name)) { seen.add(o.bookie_name); o1.push(o); } });
-    return o1;
-  }
-  if (o1 && o2 && typeof o1 === 'object' && typeof o2 === 'object') {
-    ['main','alternative'].forEach(k => {
-      const l1 = o1[k] || [], l2 = o2[k] || [];
-      l2.forEach(ln2 => {
-        const nm2 = ln2.name || ln2.name_en || '';
-        let ln1 = l1.find(l => (l.name || l.name_en || '') === nm2);
-        if (!ln1) { l1.push(ln2); return; }
-        const d1 = ln1.odds || {}, d2 = ln2.odds || {};
-        const seen = new Set(Object.values(d1).map(o => o && o.bookie_name));
-        Object.keys(d2).forEach(bid => {
-          const o = d2[bid];
-          if (o && !seen.has(o.bookie_name)) { seen.add(o.bookie_name); d1[bid] = o; }
-        });
-        ln1.odds = d1;
-      });
-      o1[k] = l1;
-    });
-    return o1;
-  }
-  return o1 || o2;
-}
-
-function mergeOddsData(base, extra){
-  const key = (base.data && base.data.inplay) ? 'inplay' : 'prematch';
-  const bg = (base.data && base.data[key]) || [];
-  const eg = (extra.data && extra.data[key]) || [];
-  eg.forEach(g2 => {
-    const g1 = bg.find(g => g.id === g2.id);
-    if (!g1) { bg.push(g2); return; }
-    (g2.periods || []).forEach(p2 => {
-      const ps1 = g1.periods || [];
-      let p1 = ps1.find(p => p.ot_id && p.ot_id === p2.ot_id) || ps1.find(p => p.name === p2.name);
-      if (!p1) { (g1.periods = ps1).push(p2); return; }
-      p1.odds = mergePeriodOdds(p1.odds, p2.odds);
-    });
-  });
-  return base;
-}
-
-// 切換即場／賽前賠率（只限 live 賽事）
-async function togglePrematch(){
-  if (!cur.prematchGroups || !cur.prematchGroups.length) return;
-  cur.showingPrematch = !cur.showingPrematch;
-  // 交換 groups 同 prematchGroups，等現有渲染邏輯唔使改
-  const tmp = cur.groups;
-  cur.groups = cur.prematchGroups;
-  cur.prematchGroups = tmp;
-  cur.gi = 0; cur.pi = 0; cur.groupCache = {};
-  const btn = document.getElementById('op-btnPrematchToggle');
-  if (btn) btn.textContent = cur.showingPrematch ? '睇即場賠率' : '睇賽前賠率';
-  renderGroupTabs();
-  await loadGroupOdds();
-}
-
-// 市場列表 + 內部 match id（走勢用）
-async function loadGroups(){
-  try {
-    const [jg, ji] = await Promise.all([
-      fetchOddsMerged({matchKey: cur.matchKey, inplay: cur.inplay, wettsteuer:0}),
-      api2('getMatchInfo', {matchKey: cur.matchKey, geoCode:'US', wettsetter:0}).catch(() => null)
-    ]);
-    cur.groups = (jg.data && (jg.data.inplay || jg.data.prematch)) || [];
-    // Live 賽事額外預載賽前賠率（非阻塞，背景載入，唔影響即場賠率顯示）
-    cur.prematchGroups = []; cur.showingPrematch = false;
-    if (cur.inplay === 1) {
-      fetchOddsMerged({matchKey: cur.matchKey, inplay: 0, wettsteuer:0}).then(jp => {
-        cur.prematchGroups = (jp.data && (jp.data.prematch || jp.data.inplay)) || [];
-        // 載完先顯示切換掣
-        const ptBtn = document.getElementById('op-btnPrematchToggle');
-        if (ptBtn && cur.prematchGroups.length) {
-          ptBtn.style.display = '';
-          ptBtn.textContent = '睇賽前賠率';
-        }
-      }).catch(e => {});
-    }
-    // 預填已有 periods 嘅市場（通常係第一個）
-    cur.groups.forEach(g => { if (g.periods && g.periods.length) cur.groupCache[g.id] = g.periods; });
-    if (ji && ji.data) {
-      const info = ji.data.matchInfo || ji.data;
-      if (info && info.id) cur.internalId = info.id;
-      // 存開賽時間（試幾個可能嘅欄位）
-      cur.kickoffRaw = info.start_time || info.startTime || info.md || info.match_time || null;
-    }
-    if (cur.gi >= cur.groups.length) cur.gi = 0;
-    renderGroupTabs();
-    await loadGroupOdds();
-  } catch(e) {
-    document.getElementById('op-oddsTable').innerHTML = `<div class="err">賠率載入失敗：${e.message}</div>`;
-  }
-}
-
-// 拎某個市場嘅賠率（oddGroupId；有 cache 除非 force）
-async function loadGroupOdds(force){
-  const g = cur.groups[cur.gi]; if (!g) return;
-  const myGi = cur.gi;
-  const box = document.getElementById('op-oddsTable');
-  try {
-    if (force || !cur.groupCache[g.id]) {
-      const j = await fetchOddsMerged({matchKey: cur.matchKey, inplay: cur.inplay, oddGroupId: g.id, wettsteuer:0});
-      if (cur.gi !== myGi) return;   // 用戶已切走，丟棄舊結果
-      const gs = (j.data && (j.data.inplay || j.data.prematch)) || [];
-      const full = gs.find(x => x.id === g.id) || gs.find(x => x.periods && x.periods.length);
-      cur.groupCache[g.id] = (full && full.periods) || [];
-      cur.pi = 0;
-    }
-    renderPeriodTabs();
-    await loadMovements(force);
-    if (cur.gi !== myGi) return;
-    renderOdds();
-  } catch(e) {
-    if (cur.gi !== myGi) return;
-    box.innerHTML = `<div class="err">賠率載入失敗：${e.message}</div>`;
-  }
-}
-
-function renderGroupTabs(){
-  const box = document.getElementById('op-groupTabs');
-  box.innerHTML = cur.groups.map((g,i) =>
-    `<button class="g-tab${i===cur.gi?' active':''}" data-g="${i}">${g.name}</button>`).join('');
-  box.querySelectorAll('.g-tab').forEach(b => b.onclick = async () => {
-    cur.gi = +b.dataset.g; cur.pi = 0;
-    renderGroupTabs();
-    document.getElementById('op-movPanel').innerHTML = '';
-    document.getElementById('op-oddsTable').innerHTML = '<div class="loading">載入賠率中…</div>';
-    await loadGroupOdds();
-  });
-}
-function renderPeriodTabs(){
-  const g = cur.groups[cur.gi]; if (!g) return;
-  const box = document.getElementById('op-periodTabs');
-  const pers = cur.groupCache[g.id] || [];
-  box.innerHTML = pers.map((p,i) =>
-    `<button class="p-tab${i===cur.pi?' active':''}" data-p="${i}">${p.name}</button>`).join('');
-  box.querySelectorAll('.p-tab').forEach(b => b.onclick = async () => {
-    cur.pi = +b.dataset.p; renderPeriodTabs();
-    await loadMovements(); renderOdds();
-  });
-}
-
-// period.odds 兩種結構：
-//  - 非讓球盤：[oddsObj, ...]
-//  - 讓球盤：{main:[{name, odds:{bid:oddsObj}}], alternative:[...]}
-function periodLines(per){
-  const o = per ? per.odds : null;
-  if (Array.isArray(o)) return [{name:null, main:true, odds:o}];
-  if (o && typeof o === 'object') {
-    const lines = [];
-    (o.main||[]).forEach(l => lines.push({name: l.name||l.name_en||'', main:true, odds: Object.values(l.odds||{})}));
-    (o.alternative||[]).forEach(l => lines.push({name: l.name||l.name_en||'', main:false, odds: Object.values(l.odds||{})}));
-    return lines;
-  }
-  return [];
-}
-function currentMov(){
-  const g = cur.groups[cur.gi]; if (!g) return null;
-  const pers = cur.groupCache[g.id] || [];
-  const per = pers[cur.pi];
-  if (!per || !per.ot_id) return null;
-  const e = cur.movCache[per.ot_id];
-  const d = e && e.sel && e.data[e.sel];
-  return (d && d.mov) ? d.mov : null;
-}
-function movIsAverage(){
-  const g = cur.groups[cur.gi]; if (!g) return false;
-  const pers = cur.groupCache[g.id] || [];
-  const per = pers[cur.pi];
-  const e = per && per.ot_id && cur.movCache[per.ot_id];
-  return !!(e && e.sel === 'avg' && e.data['avg'] && e.data['avg'].mov);
-}
-function hasMovData(d, flat){
-  return d && Object.keys(d).some(w => {
-    const a = flat ? d[w] : (d[w] && d[w].average);
-    return a && a.moves && a.moves.length;
-  });
-}
-// 走勢來源選項：市場平均 + 主盤各莊家（用 offerId 拎單一莊家走勢）
-function buildMovOpts(per){
-  const opts = [{id:'avg', name:'市場平均'}];
-  const lines = periodLines(per).filter(l => l.odds && l.odds.length);
-  if (!lines.length) return opts;
-  const main = lines.find(l => l.main) || lines[0];
-  const seen = new Set();
-  main.odds.forEach(o => {
-    if (o && o.offer_id && o.bookie_name && !seen.has(o.bookie_name)) {
-      seen.add(o.bookie_name);
-      opts.push({id: String(o.offer_id), name: o.bookie_name});
-    }
-  });
-  return opts;
-}
-async function loadMovData(key, opt){
-  const params = {ot: key, matchId: cur.internalId, inplay: cur.inplay, wettsteuer:0, geoCode:'US'};
-  if (opt.id !== 'avg') params.offerId = opt.id;
-  try {
-    const j = await api2('getOddsMovements', params);
-    const d = j.data;
-    const flat = opt.id !== 'avg';
-    if (d && !d.error && hasMovData(d, flat)) {
-      let movData = d;
-      // Live 賽事：額外拎賽前走勢，合併做「由開盤到而家」完整歷史
-      if (cur.inplay === 1) {
-        try {
-          const jp = await api2('getOddsMovements', Object.assign({}, params, {inplay: 0}));
-          const dp = jp.data;
-          if (dp && !dp.error) {
-            movData = mergeMovHistory(dp, d, flat);
-          }
-        } catch(e) {}
-      }
-      if (flat) { const w = {}; Object.keys(movData).forEach(k => { w[k] = {average: movData[k]}; }); return {mov: w, label: opt.name}; }
-      return {mov: movData, label: opt.name};
-    }
-  } catch(e) {}
-  return {mov: null, label: opt.name};
-}
-// 合併賽前＋即場走勢（按時間排序，賽前在前）
-function mergeMovHistory(pre, live, flat){
-  const getMoves = (obj) => {
-    if (flat) return obj; // flat 結構直接係 moves
-    return obj;
-  };
-  const result = {};
-  const allKeys = new Set([...Object.keys(pre||{}), ...Object.keys(live||{})]);
-  allKeys.forEach(k => {
-    const pAvg = pre && pre[k] && (flat ? pre[k] : pre[k].average);
-    const lAvg = live && live[k] && (flat ? live[k] : live[k].average);
-    const pMoves = (pAvg && pAvg.moves) || [];
-    const lMoves = (lAvg && lAvg.moves) || [];
-    // 合併並按時間排序，去重
-    const seen = new Set();
-    const merged = [];
-    [...pMoves, ...lMoves].forEach(m => {
-      const key = m.t + '|' + m.y;
-      if (!seen.has(key)) { seen.add(key); merged.push(m); }
-    });
-    merged.sort((a,b) => Date.parse(String(a.t).replace(' ','T')+'Z') - Date.parse(String(b.t).replace(' ','T')+'Z'));
-    if (flat) {
-      result[k] = Object.assign({}, lAvg || pAvg, {moves: merged});
-    } else {
-      result[k] = {
-        average: Object.assign({}, lAvg || pAvg, {moves: merged}),
-      };
-      // 保留 open/highest/lowest（用賽前嘅 open）
-      if (pAvg) {
-        if (pAvg.open) result[k].average.open = pAvg.open;
-        if (pAvg.highest) result[k].average.highest = result[k].average.highest || pAvg.highest;
-        if (pAvg.lowest) result[k].average.lowest = result[k].average.lowest || pAvg.lowest;
-      }
-    }
-  });
-  return result;
-}
-// 預設來源：平均有就用平均，否則 bet365 優先
-async function pickDefaultMov(e, key){
-  const avg = await loadMovData(key, e.opts[0]);
-  if (avg.mov) { e.sel = 'avg'; e.data['avg'] = avg; return true; }
-  const b365 = e.opts.find(o => o.id !== 'avg' && o.name.toLowerCase() === 'bet365') || e.opts[1];
-  if (b365) {
-    e.sel = b365.id;
-    e.data[b365.id] = await loadMovData(key, b365);
-    return !!e.data[b365.id].mov;
-  }
-  return false;
-}
-
-// 走勢：getOddsMovements；來源可選（市場平均／逐間莊家）
-async function loadMovements(force){
-  const panel = document.getElementById('op-movPanel');
-  const g = cur.groups[cur.gi];
-  const pers = g ? (cur.groupCache[g.id]||[]) : [];
-  const per = pers[cur.pi];
-  const key = per && per.ot_id;
-  if (!key || !cur.internalId) { panel.innerHTML = ''; return; }
-  let e = cur.movCache[key];
-  try {
-    if (!e) {
-      e = {opts: buildMovOpts(per), sel: null, data: {}, none: false};
-      cur.movCache[key] = e;
-      e.none = !(await pickDefaultMov(e, key));
-    } else if (force) {
-      if (e.sel) {
-        const opt = e.opts.find(o => o.id === e.sel) || e.opts[0];
-        e.data[e.sel] = await loadMovData(key, opt);
-      } else {
-        e.none = !(await pickDefaultMov(e, key));
-      }
-    }
-  } catch(err) { delete cur.movCache[key]; panel.innerHTML = ''; return; }  // 網絡失敗唔 cache，等下次 refresh 重試
-  const d = e.sel && e.data[e.sel];
-  if (d && d.mov) renderMovements(d.mov, d.label, e.opts, e.sel, key, per);
-  else if (e.none) renderMovements(null, '此市場暫無開盤走勢存檔', e.opts, e.sel, key, per);
-  else panel.innerHTML = '';
-}
-
-function bindMovSel(key, per){
-  const s = document.getElementById('op-movSel');
-  if (!s) return;
-  s.onchange = async (ev) => {
-    cur.movMode = 'all'; // 切莊家時重置為全部
-    const e = cur.movCache[key]; if (!e) return;
-    e.sel = ev.target.value;
-    const opt = e.opts.find(o => String(o.id) === String(e.sel));
-    try {
-      if (!(e.sel in e.data)) e.data[e.sel] = await loadMovData(key, opt);
-    } catch(err) { e.data[e.sel] = {mov: null}; }
-    const d = e.data[e.sel];
-    if (d && d.mov) renderMovements(d.mov, d.label, e.opts, e.sel, key, per);
-    else renderMovements(null, `「${opt ? opt.name : ''}」暫無走勢存檔`, e.opts, e.sel, key, per);
-  };
-}
-
-function renderMovements(mov, label, opts, sel, key, per){
-  const panel = document.getElementById('op-movPanel');
-  const selHtml = (opts && opts.length > 1)
-    ? ` <select id="op-movSel" onclick="event.stopPropagation()">${opts.map(o => `<option value="${o.id}"${String(o.id)===String(sel)?' selected':''}>${o.name}</option>`).join('')}</select>`
-    : '';
-  if (!mov) {
-    panel.innerHTML = `<div class="mov"><div class="mov-head">📈 賠率走勢${selHtml}</div><div class="sub" style="margin:6px 0">📈 ${label||'暫無走勢存檔'}</div></div>`;
-    bindMovSel(key, per);
-    return;
-  }
-  const lbl = label || '市場平均';
-  const g = cur.groups[cur.gi];
-  const names = g.oddsnames || [];
-  const kickoffT = getKickoffTime();
-  const movMode = cur.movMode || 'all';
-  // 先過濾，stats 同圖都用過濾後嘅數據
-  const fMov = filterMovByMode(mov, movMode, kickoffT);
-  const ways = Object.keys(fMov).sort((a,b) => +a - +b);
-  const stats = ways.map((w,i) => {
-    const a = fMov[w].average; if (!a || !a.moves || !a.moves.length) return '';
-    const nm = names[+w-1] || ('選項'+w);
-    const open = a.open ? fmtOdd(a.open.y) : '-';
-    const latest = fmtOdd(a.moves[a.moves.length-1].y);
-    const hi = a.highest ? fmtOdd(a.highest.y) : '-', lo = a.lowest ? fmtOdd(a.lowest.y) : '-';
-    const d = parseFloat(latest) - parseFloat(open);
-    const dc = isFinite(d) ? (d > 0 ? `<span class="up">▲${d.toFixed(2)}</span>` : d < 0 ? `<span class="dn">▼${Math.abs(d).toFixed(2)}</span>` : '') : '';
-    const openT = a.open ? fmtHKTts(Date.parse(a.open.t.replace(' ','T')+'Z')) : '';
-    return `<span><b style="color:${WAY_COLORS[i%WAY_COLORS.length]}">${nm}</b> 開盤 ${open}${openT?` <span style="font-size:10px">(${openT})</span>`:''} → 現價 ${latest} ${dc}<br><span style="font-size:10px">最高 ${hi} · 最低 ${lo}</span></span>`;
-  }).join('');
-  const btnStyle = (m) => `padding:3px 10px;border-radius:6px;border:1px solid var(--line);background:${movMode===m?'var(--acc)':'transparent'};color:${movMode===m?'#fff':'var(--txt)'};cursor:pointer;font-size:12px;margin-left:6px`;
-  const modeBtns = kickoffT ? `<button class="mov-mode-btn" data-mode="all" style="${btnStyle('all')}">全部</button><button class="mov-mode-btn" data-mode="pre" style="${btnStyle('pre')}">賽前走勢</button><button class="mov-mode-btn" data-mode="live" style="${btnStyle('live')}">即場走勢</button>` : '';
-  panel.innerHTML = `<div class="mov">
-    <div class="mov-head" id="op-movToggle">📈 賠率走勢${selHtml}${modeBtns} <span style="color:var(--dim);font-size:11px">撳收起/展開</span></div>
-    <div id="op-movBody">
-      <div class="mov-stats">${stats}</div>
-      ${sparkline(fMov, names, movMode==='all' ? kickoffT : null, movMode)}
-      <div class="sub" style="margin:6px 0 0">走勢為 oddspedia 存檔賠率（${lbl}）· 時間為香港時間${movMode==='pre'?' · 只顯示開賽前':movMode==='live'?' · 只顯示開賽後':''}</div>
-    </div>
-  </div>`;
-  // 綁定模式切換掣
-  panel.querySelectorAll('.mov-mode-btn').forEach(btn => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      cur.movMode = btn.dataset.mode;
-      const e2 = cur.movCache[key];
-      const d2 = e2 && e2.sel && e2.data[e2.sel];
-      if (d2 && d2.mov) renderMovements(d2.mov, d2.label, e2.opts, e2.sel, key, per);
-    };
-  });
-  bindMovSel(key, per);
-  document.getElementById('op-movToggle').onclick = () => {
-    const b = document.getElementById('op-movBody');
-    b.style.display = b.style.display === 'none' ? '' : 'none';
-  };
-  // 走勢圖互動 tooltip（事件委託，撳點顯示時間賠率）
-  bindMovTooltip();
-}
-// 走勢圖 tooltip：hover/click 數據點顯示時間＋賠率
-function bindMovTooltip(){
-  const panel = document.getElementById('op-movPanel');
-  if (!panel || panel.dataset.tipBound) return;
-  panel.dataset.tipBound = '1';
-  panel.addEventListener('mouseover', e => {
-    const pt = e.target.closest('.mov-pt');
-    const chart = e.target.closest('.mov-chart');
-    if (!pt || !chart) return;
-    const tip = chart.querySelector('.mov-tip');
-    const svgEl = chart.querySelector('svg');
-    if (!tip || !svgEl) return;
-    const nm = pt.dataset.nm || '', t = pt.dataset.t || '', y = pt.dataset.y || '';
-    tip.innerHTML = '<b>'+nm+'</b><br>'+t+'<br>賠率 <b>'+y+'</b>';
-    tip.style.display = 'block';
-    const sr = svgEl.getBoundingClientRect();
-    const cx = parseFloat(pt.getAttribute('cx')) || 0;
-    const cy = parseFloat(pt.getAttribute('cy')) || 0;
-    // 將 SVG 座標轉為 chart div 內相對位置（viewBox 560x150，按比例）
-    const scaleX = sr.width / 560;
-    const scaleY = sr.height / 150;
-    tip.style.left = Math.min(Math.max(cx*scaleX + 12, 4), Math.max(sr.width - 140, 4)) + 'px';
-    tip.style.top = Math.max(cy*scaleY - 58, 4) + 'px';
-  });
-  panel.addEventListener('mouseout', e => {
-    const pt = e.target.closest('.mov-pt');
-    if (!pt) return;
-    const chart = pt.closest('.mov-chart');
-    const tip = chart && chart.querySelector('.mov-tip');
-    if (tip) tip.style.display = 'none';
-  });
-  panel.addEventListener('click', e => {
-    const pt = e.target.closest('.mov-pt');
-    const chart = e.target.closest('.mov-chart');
-    if (!chart) return;
-    const tip = chart.querySelector('.mov-tip');
-    const svgEl = chart.querySelector('svg');
-    if (pt && tip && svgEl) {
-      e.stopPropagation();
-      if (tip.style.display === 'block') { tip.style.display = 'none'; return; }
-      const nm = pt.dataset.nm || '', t = pt.dataset.t || '', y = pt.dataset.y || '';
-      tip.innerHTML = '<b>'+nm+'</b><br>'+t+'<br>賠率 <b>'+y+'</b>';
-      tip.style.display = 'block';
-      const sr = svgEl.getBoundingClientRect();
-      const cx = parseFloat(pt.getAttribute('cx')) || 0;
-      const cy = parseFloat(pt.getAttribute('cy')) || 0;
-      const scaleX = sr.width / 560;
-      const scaleY = sr.height / 150;
-      tip.style.left = Math.min(Math.max(cx*scaleX + 12, 4), Math.max(sr.width - 140, 4)) + 'px';
-      tip.style.top = Math.max(cy*scaleY - 58, 4) + 'px';
-    } else if (tip && (!e.target.closest('.mov-tip'))) {
-      tip.style.display = 'none';
-    }
-  });
-}
-
-// 按模式過濾走勢數據：pre=只留開賽前，live=只留開賽後，all=全部
-function filterMovByMode(mov, mode, kickoffT){
-  if (!mov || mode === 'all' || !kickoffT) return mov;
-  const out = {};
-  Object.keys(mov).forEach(w => {
-    const avg = mov[w] && mov[w].average;
-    if (!avg || !avg.moves) { out[w] = mov[w]; return; }
-    const filtered = avg.moves.filter(p => {
-      const t = Date.parse(String(p.t).replace(' ','T')+'Z');
-      return mode === 'pre' ? t < kickoffT : t >= kickoffT;
-    });
-    out[w] = {average: Object.assign({}, avg, {moves: filtered})};
-  });
-  return out;
-}
-// 攞最可信嘅開賽時間：優先用 getMatchInfo，否則用列表嘅 md
-function getKickoffTime(){
-  const candidates = [];
-  if (cur.kickoffRaw) {
-    try { const t = parseMD(cur.kickoffRaw).getTime(); if (isFinite(t)) candidates.push({t, src:'info'}); } catch(e) {}
-  }
-  if (cur.md) {
-    try { const t = parseMD(cur.md).getTime(); if (isFinite(t)) candidates.push({t, src:'md'}); } catch(e) {}
-  }
-  if (!candidates.length) return null;
-  // 如果係 LIVE 波，開賽時間應該係過去 3 小時內；如果 scheduled 時間太舊，可能 delay 咗
-  // 揀最接近而家但唔超過而家嘅
-  const now = Date.now();
-  const past = candidates.filter(c => c.t <= now);
-  if (past.length) {
-    past.sort((a,b) => b.t - a.t); // 最接近而家嘅優先
-    return past[0].t;
-  }
-  return candidates[0].t;
-}
-function sparkline(mov, names, kickoffT, movMode){
-  const W = 560, H = 150, P = 36;
-  const ways = Object.keys(mov).sort((a,b) => +a - +b);
-  let tmin = Infinity, tmax = 0, ymin = Infinity, ymax = 0;
-  const series = ways.map(w => {
-    const pts = ((mov[w].average && mov[w].average.moves) || [])
-      .map(p => ({t: Date.parse(String(p.t).replace(' ','T')+'Z'), y: parseFloat(p.y)}))
-      .filter(p => isFinite(p.t) && isFinite(p.y));
-    pts.forEach(p => { if (p.t < tmin) tmin = p.t; if (p.t > tmax) tmax = p.t; if (p.y < ymin) ymin = p.y; if (p.y > ymax) ymax = p.y; });
-    return pts;
-  });
-  if (!isFinite(tmin) || tmax <= tmin) return '<div class="sub">暫無走勢數據</div>';
-  // 時間軸處理：只有「全部」模式先拉長到包埋開賽線同而家
-  // 「賽前」/「即場」模式用實際數據範圍，唔拉長
-  if (movMode === 'all' || !movMode) {
-    const nowT = Date.now();
-    if (kickoffT && isFinite(kickoffT)) {
-      if (kickoffT > tmax) tmax = kickoffT;
-      if (kickoffT < tmin) tmin = kickoffT;
-    }
-    if (nowT > tmax) tmax = nowT;
-  }
-  const padY = (ymax - ymin) * 0.15 || 1; ymin -= padY; ymax += padY;
-  const X = t => P + (t - tmin) / (tmax - tmin) * (W - 2*P);
-  const Y = y => H - P - (y - ymin) / (ymax - ymin) * (H - 2*P);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
-  for (let i = 0; i <= 3; i++) {
-    const yv = ymin + (ymax - ymin) * i / 3, yy = Y(yv);
-    svg += `<line x1="${P}" y1="${yy.toFixed(1)}" x2="${W-P}" y2="${yy.toFixed(1)}" stroke="#2c3852" stroke-width="1"/><text x="2" y="${(yy+4).toFixed(1)}" fill="#9aa5bd" font-size="11">${yv.toFixed(2)}</text>`;
-  }
-  series.forEach((pts, i) => {
-    if (pts.length < 2) return;
-    const c = WAY_COLORS[i % WAY_COLORS.length];
-    const d = pts.map((p,j) => `${j?'L':'M'}${X(p.t).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
-    svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
-    const f = pts[0], l = pts[pts.length-1];
-    svg += `<circle cx="${X(f.t).toFixed(1)}" cy="${Y(f.y).toFixed(1)}" r="3" fill="${c}"/>`;
-    svg += `<circle cx="${X(l.t).toFixed(1)}" cy="${Y(l.y).toFixed(1)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1"/>`;
-    // 互動點：每個數據點加透明大圓，hover/click 顯示時間賠率
-    const nm = names[+ways[i]-1] || ('選項'+ways[i]);
-    pts.forEach((p, pi) => {
-      const tstr = fmtHKTts(p.t);
-      svg += `<circle class="mov-pt" cx="${X(p.t).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="8" fill="transparent" data-t="${tstr}" data-y="${p.y.toFixed(2)}" data-nm="${nm}" style="cursor:pointer"/>`;
-    });
-  });
-  // 開賽分界線：垂直虛線＋「開賽」標籤，分開賽前／即場
-  if (kickoffT && isFinite(kickoffT) && kickoffT >= tmin && kickoffT <= tmax) {
-    const kx = X(kickoffT).toFixed(1);
-    svg += `<line x1="${kx}" y1="8" x2="${kx}" y2="${H-P}" stroke="#f0b429" stroke-width="1.5" stroke-dasharray="5,4"/>`;
-    svg += `<text x="${kx}" y="14" fill="#f0b429" font-size="11" text-anchor="middle" font-weight="bold">開賽</text>`;
-    // 賽前／即場背景標籤
-    svg += `<text x="${((P + parseFloat(kx))/2).toFixed(1)}" y="${H-22}" fill="#9aa5bd" font-size="10" text-anchor="middle" opacity="0.7">賽前</text>`;
-    svg += `<text x="${((parseFloat(kx) + W-P)/2).toFixed(1)}" y="${H-22}" fill="#9aa5bd" font-size="10" text-anchor="middle" opacity="0.7">即場</text>`;
-    // 如果開賽後冇走勢數據（存檔延遲），標示數據截至時間
-    const lastDataT = series.reduce((m, pts) => pts.length ? Math.max(m, pts[pts.length-1].t) : m, 0);
-    if (lastDataT && kickoffT > lastDataT) {
-      svg += `<text x="${W-P}" y="26" fill="#f0b429" font-size="10" text-anchor="end">數據截至 ${fmtHKTts(lastDataT)}</text>`;
-    }
-  }
-  svg += `<text x="${P}" y="${H-8}" fill="#9aa5bd" font-size="11">${fmtHKTts(tmin)}</text>`;
-  svg += `<text x="${W-P-70}" y="${H-8}" fill="#9aa5bd" font-size="11">${fmtHKTts(tmax)}</text></svg>`;
-  const leg = ways.map((w,i) => `<span style="color:${WAY_COLORS[i%WAY_COLORS.length]}">● ${names[+w-1]||('選項'+w)}</span>`).join('　');
-  const chartId = 'movchart_' + Math.random().toString(36).slice(2,8);
-  const html = `<div style="font-size:12px;margin-bottom:4px">${leg}</div>
-    <div class="mov-chart" style="position:relative">${svg}
-    <div class="mov-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(10,14,26,.95);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;z-index:5;white-space:nowrap"></div>
-    </div>`;
-  return html;
-}
-
-function fmtOdd(v){
-  if (v == null || v === '') return '-';
-  const n = parseFloat(v);
-  return isFinite(n) ? String(Math.round(n * 100) / 100) : v;
-}
-function renderOdds(){
-  const g = cur.groups[cur.gi]; const box = document.getElementById('op-oddsTable');
-  if (!g) { box.innerHTML = '<div class="empty">冇賠率數據</div>'; return; }
-  const pers = cur.groupCache[g.id] || [];
-  const per = pers[cur.pi];
-  const lines = periodLines(per);
-  if (!per || !lines.some(l => l.odds.length)) { box.innerHTML = '<div class="empty">呢個盤口暫無莊家賠率</div>'; return; }
-  const names = g.oddsnames || []; const n = g.waytype || names.length;
-  const mov = currentMov();
-  let html = '';
-  lines.forEach(ln => {
-    if (ln.name || (ln.main && g.has_handicap === 1)) html += `<div class="line-head">${ln.name ? '盤口 ' + ln.name : '主盤'}${ln.main && ln.name ? ' <span class="mainline">主盤</span>' : ''}</div>`;
-    const best = [];
-    for (let c = 1; c <= n; c++){ let mx = 0; ln.odds.forEach(o => { const v = parseFloat(fmtOdd(o['o'+c])); if (v > mx) mx = v; }); best[c] = mx; }
-    html += `<div class="tbl-wrap"><table class="odds"><tr><th>莊家</th>`;
-    for (let c = 1; c <= n; c++){
-      const avg = movIsAverage() && mov && mov[String(c)] && mov[String(c)].average;
-      const open = avg && avg.open ? fmtOdd(avg.open.y) : null;
-      html += `<th>${names[c-1]||('選項'+c)}${open ? `<span class="open-lbl">開盤 ${open}</span>` : ''}</th>`;
-    }
-    html += `<th class="payout">返還率</th></tr>`;
-    ln.odds.forEach(o => {
-      html += `<tr><td>${o.bookie_name}</td>`;
-      for (let c = 1; c <= n; c++){
-        const v = o['o'+c]; const d = o['o'+c+'d'];
-        const arrow = d===1?'<span class="up">▲</span>':d===-1?'<span class="dn">▼</span>':'';
-        const cls = parseFloat(fmtOdd(v))===best[c] && best[c]>0 ? ' class="best"' : '';
-        html += `<td${cls}>${fmtOdd(v)} ${arrow}</td>`;
-      }
-      html += `<td class="payout">${o.payout?o.payout+'%':'-'}</td></tr>`;
-    });
-    html += `</table></div>`;
-  });
-  const totalBooks = lines.reduce((s,l) => s + l.odds.length, 0);
-  html += `<div class="sub" style="margin-top:8px">${totalBooks} 間莊家（按盤口分列 · UK+US 地區合併）· 綠色為該欄最佳賠率 · ▲▼為賠率升跌方向 · 表頭「開盤」為市場平均開盤賠率</div>`;
-  box.innerHTML = html;
-}
-
-function setMode(m){
-  mode = m; sportFilter = '';
-  document.getElementById('op-tabLive').classList.toggle('active', m==='live');
-  document.getElementById('op-tabPre').classList.toggle('active', m==='pre');
-  loadList();
-}
-document.getElementById('op-tabLive').onclick = () => setMode('live');
-document.getElementById('op-tabPre').onclick = () => setMode('pre');
-document.getElementById('op-btnRefresh').onclick = loadList;
-document.getElementById('op-btnClose').onclick = () => {
-  document.getElementById('op-oddsPanel').classList.remove('open');
-  clearInterval(oddsTimer);
-};
-document.getElementById('op-btnOddsRefresh').onclick = () => {
-  const btn = document.getElementById('op-btnOddsRefresh');
-  btn.disabled = true; btn.textContent = '更新中…';
-  Promise.all([loadGroupOdds(true), loadMovements(true)]).finally(() => {
-    btn.disabled = false; btn.textContent = '↻ 更新賠率';
-  });
-};
-/* 面板只經「✕ 關閉」掣關閉：之前點面板空白位會誤觸關閉（手機版面位移後尤其易中），已移除該 handler */
-loadList();
-listTimer = setInterval(loadList, 60000);
-
-})();
 loadSports();
 </script>
 <div id="tradeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto" onclick="if(event.target===this)closeTradeModal()">
