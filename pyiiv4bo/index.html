@@ -122,7 +122,7 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
 </div>
 </div>
 </div>
-<footer>資料來源：Polymarket 官方 API（data-api.polymarket.com / gamma-api.polymarket.com）· 頁面數據只在你撳更新時先會重新讀取</footer>
+<footer>資料來源：Polymarket 官方 API（data-api.polymarket.com / gamma-api.polymarket.com）· 即場比數：ESPN／<a href="https://sportscore.com/" rel="dofollow">SportScore</a> · 頁面數據只在你撳更新時先會重新讀取</footer>
 <script>
 "use strict";
 /* ---------- helpers ---------- */
@@ -260,7 +260,54 @@ async function espnScoreFor(item){
   }
   return null;
 }
-async function espnPopulate(){
+// ---- SportScore fallback (free public API, no key, CORS *) ----
+// Used only when ESPN has no score. Covers football/basketball/cricket.
+// Free tier requires a visible "Powered by SportScore" link (see footer).
+const SS_CACHE={};
+const SS_TTL=60000;
+const SS_SPORT={soccer:"football",basketball:"basketball",cricket:"cricket"};
+async function ssFetchSport(sport){
+  const now=Date.now();
+  const c=SS_CACHE[sport];
+  if(c&&now-c.at<SS_TTL&&c.matches)return c.matches;
+  if(c&&c.promise)return c.promise;
+  const pr=(async function(){
+    let ms=[];
+    try{
+      const d=await api("https://sportscore.com/api/widget/matches/?sport="+sport+"&limit=50&src=pyiiv4bo");
+      ms=(d&&d.matches)||[];
+    }catch(e){ms=[];}
+    SS_CACHE[sport]={at:Date.now(),matches:ms};
+    return ms;
+  })();
+  SS_CACHE[sport]={at:now,matches:null,promise:pr};
+  return pr;
+}
+async function ssScoreFor(item){
+  if(!item||!item.live||item.sport==="tennis")return null;
+  const sport=SS_SPORT[item.sport];
+  if(!sport)return null;
+  const teams=item.teams||[];
+  if(teams.length<2)return null;
+  const ms=await ssFetchSport(sport);
+  for(const m of ms){
+    if(m.status!=="live")continue;
+    const h=m.home||"",a=m.away||"";
+    if(!espnPairMatch(teams[0],teams[1],h,a))continue;
+    const s0=m.home_score,s1=m.away_score;
+    if(s0==null||s1==null||s0===""||s1==="")return null;
+    const m0=espnTeamMatch(teams[0],h);
+    const x=m0?s0:s1;
+    const y=m0?s1:s0;
+    const min=m.live_minute;
+    let detail="";
+    if(min!=null&&min!=="")detail=String(min).replace(/'$/,"")+"'";
+    else if(m.status_text&&m.status_text!=="Live")detail=m.status_text;
+    return x+"-"+y+(detail?" \u00b7 "+detail:"");
+  }
+  return null;
+}
+async function liveScorePopulate(){
   const bySlug={};
   SPORTS_DATA.forEach(function(g){
     if(SPORTS_COLLAPSED[g.slug])return;
@@ -272,6 +319,9 @@ async function espnPopulate(){
   if(!keys.length)return;
   await Promise.all(keys.map(function(k){
     return espnScoreFor(bySlug[k]).then(function(sc){
+      if(sc!=null)return sc;
+      return ssScoreFor(bySlug[k]);
+    }).then(function(sc){
       if(sc==null)return;
       document.querySelectorAll('.sp-score[data-ev="'+k+'"]').forEach(function(el){el.textContent=sc;});
     }).catch(function(){});
@@ -353,7 +403,7 @@ async function loadSports(manual){
   SPORTS_DATA=groups;
   for(const g of groups){if(!(g.slug in SPORTS_COLLAPSED))SPORTS_COLLAPSED[g.slug]=true;}
   renderSports();
-  espnPopulate();
+  liveScorePopulate();
   if(meta){
     const total=groups.reduce(function(n,g){return n+g.items.length;},0);
     const liveN=groups.reduce(function(n,g){return n+g.items.filter(function(x){return x.live;}).length;},0);
@@ -374,7 +424,7 @@ function renderSports(){
     return '<div class="sp-group"><div class="sp-head" onclick="toggleSportGroup(\''+g.slug+'\')"><span>'+esc(g.label)+'</span><span class="cnt">'+(liveN?liveN+" 場即場 · ":"")+g.items.length+" 場 "+(collapsed?"▸":"▾")+'</span></div>'+rows+'</div>';
   }).join("");
 }
-function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();espnPopulate();}
+function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();liveScorePopulate();}
 async function openSportsEvent(gi,ii){
   const g=SPORTS_DATA[gi];if(!g)return;
   const it=g.items[ii];if(!it)return;
