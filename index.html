@@ -648,8 +648,8 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div class="bar"><button class="ghost" onclick="closeMarket()" style="margin-right:8px">✕ 關閉</button><button class="ghost" onclick="refreshMarket()">更新市場數據</button><span class="status">撳按鈕重新讀取持倉者及成交數據</span><span class="status">數據更新時間：'+updTime+'</span></div>'
 +'<div style="font-size:14px;color:#60a5fa;font-weight:700;line-height:1.7;margin-bottom:8px">請教Gemini適合的注碼（參考：market volume 的 0.5% = '+fmtUSD(m.volume*0.005)+'）<br>籃球只參與NBA(第4節)，NCAAB(下半場尾部)，不參與OT，且比數窄及利潤闊，+100或以下才入手<br>適當時收手，留得青山在，哪怕無柴燒！<br>absolute value重要過比例value上的變化trend.</div>'
 +'<div class="meta" style="font-size:12px;color:var(--mut);margin-bottom:10px">Volume '+fmtUSD(m.volume)+(evVol!=null&&evVol>m.volume+0.01?' · 同場總投注 <span style="color:#f85149;font-weight:700">'+fmtUSD(evVol)+'</span>':'')+(m.endDate?' · 結算 '+esc(String(m.endDate).slice(0,10)):'')+'</div>'
-+'<div class="grid2"><div class="card"><div class="k">全市場 '+esc(oc0)+' 總 shares（'+(all0.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot0)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc0)+' 勝出，派彩總額 '+fmtUSD(tot0)+'（每股賠 $1）</div><div style="font-size:12px;color:var(--mut)">總潛在利潤 <span class="totprofittop" data-oi="0" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span><span class="profittick" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprof" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div></div>'
-+'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div style="font-size:12px;color:var(--mut)">總潛在利潤 <span class="totprofittop" data-oi="1" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
++'<div class="grid2"><div class="card"><div class="k">全市場 '+esc(oc0)+' 總 shares（'+(all0.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot0)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc0)+' 勝出，派彩總額 '+fmtUSD(tot0)+'（每股賠 $1）</div><div style="font-size:12px;color:var(--mut)">總潛在利潤 <span class="totprofittop" data-oi="0" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span><span class="profittick" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></div><div style="font-size:12px;color:var(--mut)">散戶總潛在利潤 <span class="totprofitret" data-oi="0" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprof" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprofret" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div></div>'
++'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div style="font-size:12px;color:var(--mut)">總潛在利潤 <span class="totprofittop" data-oi="1" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></div><div style="font-size:12px;color:var(--mut)">散戶總潛在利潤 <span class="totprofitret" data-oi="1" style="font-size:16px;font-weight:700;color:#f85149">計算中…</span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div><div style="font-size:12px;color:var(--mut)"><span class="adjprofret" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
 +'<div style="margin-top:10px;font-size:14px;font-weight:700;color:#22c55e">（主隊 '+esc(oc0)+' 總潛在利潤 − 客隊 '+esc(oc1)+' 總潛在利潤）／（兩邊總潛在利潤之和）：<span class="profitdiff">計算中…</span></div>'
 +'<div style="margin-top:10px;font-size:14px;font-weight:700;color:#22c55e">散戶版（已濾走做市商）：（主隊 '+esc(oc0)+' 總潛在利潤 − 客隊 '+esc(oc1)+' 總潛在利潤）／（散戶兩邊總潛在利潤之和）：<span class="profitdiffret">計算中…</span></div>'
 +'<div style="margin-top:10px;font-size:14px;font-weight:700;color:#60a5fa">散戶單邊偏好度（已濾做市商）：'+prefTxt+(prefLabel?'（'+prefLabel+'）':'')+' <span style="font-size:12px;font-weight:400;color:var(--mut)">（散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包：雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個，剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股）</span></div>'
@@ -665,7 +665,7 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top0.map(hrow).join("")+rr0+tr0+'</table></div>'
 +'<h3 style="margin:14px 0 8px">'+esc(oc1)+' 首 20 名持倉者</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top1.map(hrow).join("")+rr1+tr1+'</table></div>'
-+'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）。兩張卡下面嘅綠色「（主隊總潛在利潤 − 客隊總潛在利潤）／（兩邊總潛在利潤之和）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「散戶版（已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；卡上面嘅 ✓ 只跟上面全部持倉者嗰行；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（30 分鐘窗口）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；窗口成交少過 $100 唔出比值。'+covNote+'</div></div>';
++'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）；每張卡下面亦有「散戶總潛在利潤」，即係剔走做市商後嗰邊持倉者嘅總潛在利潤。兩張卡下面嘅綠色「（主隊總潛在利潤 − 客隊總潛在利潤）／（兩邊總潛在利潤之和）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「散戶版（已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；卡上面嘅 ✓ 只跟上面全部持倉者嗰行；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。每張卡下面亦有一行「散戶修正總潛在利潤」，同一條公式但只計散戶持倉者，最低嗰個同樣有藍色 ✓；其他市場嘅散戶要另外攞成交紀錄先認到做市商，載入會慢啲，攞唔到會顯示「未能計算」。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（30 分鐘窗口）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；窗口成交少過 $100 唔出比值。'+covNote+'</div></div>';
 const wallets=[...new Set([...top0,...top1].map(h=>h.proxy_wallet).filter(Boolean))];
 loadAvgPrices(wallets).then(()=>loadRestStats(m.cond,{0:all0,1:all1},mmWallets)).then(tp=>{
 if(CURRENT_COND!==m.cond)return;
@@ -729,6 +729,11 @@ document.querySelectorAll("#marketDetail span.restmiss[data-oi='"+oi+"']").forEa
 fill("totavg",oi,ta.avg!=null?fmtNum(ta.avg)+(ta.partial?"*":""):"—");
 fill("totprofit",oi,fmtUSD(ta.profit)+(ta.partial?"*":""));
 document.querySelectorAll("#marketDetail span.totprofittop[data-oi='"+oi+"']").forEach(el=>{el.textContent=fmtUSD(ta.profit)+(ta.partial?"*":"");});}
+/* 散戶版：濾走做市商錢包後嘅每邊總潛在利潤（同一批均價數據），卡上面同散戶行共用。 */
+const retLists={0:(allLists[0]||[]).filter(h=>!mmSet.has(h.proxy_wallet)),1:(allLists[1]||[]).filter(h=>!mmSet.has(h.proxy_wallet))};
+const retProf={0:agg(0,retLists[0]),1:agg(1,retLists[1])};
+const retN=new Set(retLists[0].concat(retLists[1]).map(h=>h.proxy_wallet)).size;
+for(const oi of [0,1]){document.querySelectorAll("#marketDetail span.totprofitret[data-oi='"+oi+"']").forEach(el=>{el.textContent=fmtUSD(retProf[oi].profit)+(retProf[oi].partial?"*":"");});}
 /* 主客總潛在利潤差／兩邊總潛在利潤之和：（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊（莊家賺幾多比例嘅 trend 用）。主隊 = 第一個結果（左卡），客隊 = 第二個結果（右卡）。 */
 if(CURRENT_COND!==cond)return;
 const setTick=(oi,txt)=>{document.querySelectorAll("#marketDetail span.profittick[data-oi='"+oi+"']").forEach(el=>{el.textContent=txt;});};
@@ -741,15 +746,12 @@ el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((totProf[0].partial
 setTick(0,ratio<0?" ✓":"");setTick(1,ratio>0?" ✓":"");});
 /* 散戶版（已濾走做市商）：同一條公式，只計散戶持倉者嘅總潛在利潤。卡上面嘅 ✓ 只跟上面全部持倉者嗰行，散戶行唔另外加 ✓。散戶錢包少過 5 個顯示「散戶樣本太少」；散戶兩邊利潤之和 ≤0 顯示「—」。 */
 document.querySelectorAll("#marketDetail span.profitdiffret").forEach(el=>{
-const retLists={0:(allLists[0]||[]).filter(h=>!mmSet.has(h.proxy_wallet)),1:(allLists[1]||[]).filter(h=>!mmSet.has(h.proxy_wallet))};
-const r0=agg(0,retLists[0]),r1=agg(1,retLists[1]);
-const retN=new Set(retLists[0].concat(retLists[1]).map(h=>h.proxy_wallet)).size;
-const tot=r0.profit+r1.profit;
+const tot=retProf[0].profit+retProf[1].profit;
 if(retN<5){el.textContent="散戶樣本太少";return;}
 if(!(tot>0)){el.textContent="—";return;}
-const ratio=(r0.profit-r1.profit)/tot;
-el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((r0.partial||r1.partial)?"*":"");});
-return totProf;}
+const ratio=(retProf[0].profit-retProf[1].profit)/tot;
+el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((retProf[0].partial||retProf[1].partial)?"*":"");});
+return {all:totProf,ret:retProf};}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTradeModal();});
 /* ---------- 修正總潛在利潤（同場勝平負結果市場） ----------
    認同場結果市場：問題係「Will {隊} win on {日期}?」或「Will {A} vs {B} end in a draw?」
@@ -771,42 +773,72 @@ if(new Set(g.map(x=>x.cond)).size!==g.length)return null;
 const idx=g.findIndex(x=>x.cond===curCond);
 if(idx<0)return null;
 return {markets:g,idx:idx};}
-/* 攞某個 condition 兩邊嘅總潛在利潤（holders 嘅 shares × (1 − 均價)），均價用本地 map 計，唔共用全域 AVG_MAP。 */
-async function fetchSideProfits(cond){
-const [holders,avgRes]=await Promise.all([
+/* 攞某個 condition 兩邊嘅總潛在利潤（holders 嘅 shares × (1 − 均價)），均價用本地 map 計，唔共用全域 AVG_MAP；同時計埋濾走做市商嘅散戶版（同一套啟發式，見 openMarket 入面嘅 mmWallets 計算：雙邊持倉／高頻雙向；其他市場要另外攞成交紀錄先認到）。 */
+async function fetchSideProfitsBoth(cond){
+const [holders,avgRes,trades]=await Promise.all([
 api("https://data-api.polymarket.com/v2/holders?condition="+cond+"&limit=1000").catch(()=>[]),
-fetchAvgMap(cond).catch(()=>({map:{},complete:false}))]);
+fetchAvgMap(cond).catch(()=>({map:{},complete:false})),
+fetchTradesPages(cond).catch(()=>[])]);
 const toks=Array.isArray(holders)?holders:[];
-const out=[{profit:0,partial:false},{profit:0,partial:false}];
+const posByWallet={};
+for(const tk of toks)for(const h of (tk.holders||[])){
+const oi=+h.outcome_index;if(oi!==0&&oi!==1)continue;
+const amt=+h.amount||0;if(!(amt>0))continue;
+(posByWallet[h.proxy_wallet]=posByWallet[h.proxy_wallet]||{0:0,1:0})[oi]+=amt;}
+const mm=new Set();
+for(const w in posByWallet){const a0=posByWallet[w][0]||0,a1=posByWallet[w][1]||0;
+if(Math.min(a0,a1)>=MM_MIN_BOTH_SHARES&&Math.max(a0,a1)>0&&Math.min(a0,a1)/Math.max(a0,a1)>=MM_MIN_BOTH_RATIO)mm.add(w);}
+const twCount={};
+for(const t of (trades||[])){if(!t||!t.proxy_wallet)continue;const c=twCount[t.proxy_wallet]=twCount[t.proxy_wallet]||{buy0:0,sell0:0,buy1:0,sell1:0,n:0};
+c[(t.side==="BUY"?"buy":"sell")+t.outcome_index]++;c.n++;}
+for(const w in twCount){const c=twCount[w];
+const twoWay=((c.buy0+c.sell0)>0&&(c.buy1+c.sell1)>0)||(c.buy0&&c.sell0)||(c.buy1&&c.sell1);
+if(twoWay&&c.n>=MM_MIN_TWOWAY_TRADES&&posByWallet[w])mm.add(w);}
+const all=[{profit:0,partial:false},{profit:0,partial:false}],ret=[{profit:0,partial:false},{profit:0,partial:false}];
 for(const tk of toks)for(const h of (tk.holders||[])){
 const oi=+h.outcome_index;if(oi!==0&&oi!==1)continue;
 const amt=+h.amount||0;if(!(amt>0))continue;
 const a=avgRes.map[h.proxy_wallet+"|"+oi];
-if(a!=null)out[oi].profit+=amt*(1-a);else out[oi].partial=true;}
-return out;}
-async function loadAdjustedProfits(cond,group,curSides){
+if(a!=null){all[oi].profit+=amt*(1-a);if(!mm.has(h.proxy_wallet))ret[oi].profit+=amt*(1-a);}
+else{all[oi].partial=true;if(!mm.has(h.proxy_wallet))ret[oi].partial=true;}}
+return {all:all,ret:ret};}
+async function loadAdjustedProfits(cond,group,cur){
 const setAdjFail=()=>{document.querySelectorAll("#marketDetail span.adjprof").forEach(el=>{el.textContent="未能計算";});};
+const setAdjFailRet=()=>{document.querySelectorAll("#marketDetail span.adjprofret").forEach(el=>{el.textContent="未能計算";});};
 const n=group.markets.length;
-const sides=new Array(n);sides[group.idx]=[curSides[0],curSides[1]];
-const jobs=group.markets.map((mk,i)=>i===group.idx?null:fetchSideProfits(mk.cond).catch(()=>null));
+const jobs=group.markets.map((mk,i)=>i===group.idx?null:fetchSideProfitsBoth(mk.cond).catch(()=>null));
 const res=await Promise.all(jobs);
 if(CURRENT_COND!==cond)return;
-for(let i=0;i<n;i++){if(i===group.idx)continue;if(!res[i]){setAdjFail();return;}sides[i]=res[i];}
-const worldTotal=j=>{let s=0,part=false;
-for(let i=0;i<n;i++){const o=(i===j)?0:1;s+=sides[i][o].profit;if(sides[i][o].partial)part=true;}
-return {total:s,partial:part};};
+const sides=new Array(n),retSides=new Array(n);
+sides[group.idx]=[cur.all[0],cur.all[1]];retSides[group.idx]=[cur.ret[0],cur.ret[1]];
+let okAll=true,okRet=true;
+for(let i=0;i<n;i++){if(i===group.idx)continue;if(!res[i]){okAll=false;okRet=false;break;}sides[i]=res[i].all;retSides[i]=res[i].ret;}
 const red=x=>"<span style='font-size:16px;font-weight:700;color:#f85149'>"+x+"</span>";
-const fillAdj=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprof[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
-/* 三個結果嘅修正總潛在利潤，金額最低嗰個（打和就幾個都有）加藍色粗體 ✓。 */
-const totals=group.markets.map((mk,i)=>worldTotal(i));
-const minTotal=Math.min.apply(null,totals.map(w=>w.total));
 const blueTick="<span style='font-size:16px;font-weight:700;color:#60a5fa'> ✓</span>";
+const worldTotal=(sd,j)=>{let s=0,part=false;
+for(let i=0;i<n;i++){const o=(i===j)?0:1;s+=sd[i][o].profit;if(sd[i][o].partial)part=true;}
+return {total:s,partial:part};};
+const others=group.markets.map((mk,i)=>i).filter(i=>i!==group.idx);
+/* 三個結果嘅修正總潛在利潤，金額最低嗰個（打和就幾個都有）加藍色粗體 ✓。 */
+if(okAll){
+const totals=group.markets.map((mk,i)=>worldTotal(sides,i));
+const minTotal=Math.min.apply(null,totals.map(w=>w.total));
 const fmtAdj=i=>red(fmtUSD(totals[i].total)+(totals[i].partial?"*":""))+(totals[i].total===minTotal?blueTick:"");
+const fillAdj=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprof[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
 /* Yes 卡：呢個市場 Yes 勝出嗰個結果嘅修正總潛在利潤。 */
 fillAdj(0,"修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）："+fmtAdj(group.idx));
 /* No 卡：其餘結果（No 勝出有兩種可能：3 個結果就兩個，2 個結果就一個）。 */
-const others=group.markets.map((mk,i)=>i).filter(i=>i!==group.idx);
 fillAdj(1,"修正總潛在利潤："+others.map(i=>"（"+esc(group.markets[i].label)+"）"+fmtAdj(i)).join("；"));}
+else setAdjFail();
+/* 散戶版修正總潛在利潤：同一條公式，只計散戶；最低嗰個同樣加藍色粗體 ✓。 */
+if(okRet){
+const totals=group.markets.map((mk,i)=>worldTotal(retSides,i));
+const minTotal=Math.min.apply(null,totals.map(w=>w.total));
+const fmtAdj=i=>red(fmtUSD(totals[i].total)+(totals[i].partial?"*":""))+(totals[i].total===minTotal?blueTick:"");
+const fillAdjRet=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjprofret[data-oi='"+oi+"']").forEach(el=>{el.innerHTML=html;});};
+fillAdjRet(0,"散戶修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）："+fmtAdj(group.idx));
+fillAdjRet(1,"散戶修正總潛在利潤："+others.map(i=>"（"+esc(group.markets[i].label)+"）"+fmtAdj(i)).join("；"));}
+else setAdjFailRet();}
 refreshTraderEditor();
 /* ---------- oddspedia ---------- */
 (function(){
