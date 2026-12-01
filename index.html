@@ -283,6 +283,61 @@ async function ssFetchSport(sport){
   SS_CACHE[sport]={at:now,matches:null,promise:pr};
   return pr;
 }
+// Cricket: top-level home_score/away_score are "-" when the feed has no total yet.
+// The match detail carries a scorecard with real runs; status_text "(home)/(away)"
+// names the team batting now (last innings), the other team batted first.
+const SS_MATCH_CACHE={};
+async function ssCricketScore(m,item){
+  const url=String(m.url||"");
+  const parts=url.split("/").filter(function(x){return x;});
+  const slug=parts.length>=3?parts[2]:"";
+  if(!slug)return null;
+  const now=Date.now();
+  const c=SS_MATCH_CACHE[slug];
+  let mm=null;
+  if(c&&now-c.at<SS_TTL&&c.match){mm=c.match;}
+  else if(c&&c.promise){mm=await c.promise;}
+  else{
+    const pr=(async function(){
+      let det=null;
+      try{
+        const d=await api("https://sportscore.com/api/widget/match/?sport=cricket&slug="+slug+"&src=pyiiv4bo");
+        det=(d&&d.match)||null;
+      }catch(e){det=null;}
+      SS_MATCH_CACHE[slug]={at:Date.now(),match:det};
+      return det;
+    })();
+    SS_MATCH_CACHE[slug]={at:now,match:null,promise:pr};
+    mm=await pr;
+  }
+  if(!mm)return null;
+  const sc=mm.scorecard||{};
+  const inns=sc.innings||[];
+  if(!inns.length)return null;
+  const home=mm.home||"",away=mm.away||"";
+  const st=mm.status_text||m.status_text||"";
+  const battingHome=/\(home\)/.test(st);
+  function innScore(inn){
+    if(!inn)return null;
+    const runs=inn.batting_runs;
+    if(runs==null)return null;
+    const wkts=(inn.batting||[]).filter(function(b){return b.out;}).length;
+    return runs+"/"+wkts;
+  }
+  const lastInn=inns[inns.length-1];
+  const firstInn=inns.length>=2?inns[0]:null;
+  let homeScore=null,awayScore=null;
+  if(battingHome){homeScore=innScore(lastInn);awayScore=firstInn?innScore(firstInn):null;}
+  else{awayScore=innScore(lastInn);homeScore=firstInn?innScore(firstInn):null;}
+  const teams=item.teams||[];
+  if(teams.length<2)return null;
+  const m0=espnTeamMatch(teams[0],home);
+  const x=m0?homeScore:awayScore;
+  const y=m0?awayScore:homeScore;
+  if(x==null&&y==null)return null;
+  const disp=(x==null?"-":x)+"-"+(y==null?"-":y);
+  return disp+(st?" \u00b7 "+st:"");
+}
 async function ssScoreFor(item){
   if(!item||!item.live||item.sport==="tennis")return null;
   const sport=SS_SPORT[item.sport];
@@ -295,7 +350,14 @@ async function ssScoreFor(item){
     const h=m.home||"",a=m.away||"";
     if(!espnPairMatch(teams[0],teams[1],h,a))continue;
     const s0=m.home_score,s1=m.away_score;
-    if(s0==null||s1==null||s0===""||s1==="")return null;
+    const noScore=function(v){return v==null||v===""||v==="-"||v==="---";};
+    if(noScore(s0)||noScore(s1)){
+      if(sport==="cricket"){
+        const cs=await ssCricketScore(m,item);
+        if(cs!=null)return cs;
+      }
+      return null;
+    }
     const m0=espnTeamMatch(teams[0],h);
     const x=m0?s0:s1;
     const y=m0?s1:s0;
