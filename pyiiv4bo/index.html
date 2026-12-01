@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#0e1117;--card:#161b24;--line:#232b3a;--txt:#e8edf4;--mut:#8b95a7;--up:#22c55e;--down:#ef4444;--acc:#3b82f6}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;padding:16px;max-width:1200px;margin:0 auto}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;padding:16px;max-width:1680px;margin:0 auto}
 h1{font-size:22px;margin-bottom:4px}
 .sub{color:var(--mut);font-size:13px;margin-bottom:16px}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
@@ -65,11 +65,24 @@ textarea{width:100%;min-height:90px;font-family:monospace;font-size:12px;margin-
 .win-table td,.win-table th{text-align:right}
 .win-table td:first-child,.win-table th:first-child{text-align:left}
 footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
-.cols{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px 360px;gap:16px;align-items:start}
 
+@media(max-width:1400px){.cols{grid-template-columns:minmax(0,1fr) 380px}.col-sports{grid-column:1/-1}}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}}
 .col-left{min-width:0}
 .col-right{min-width:0}
+.col-sports{min-width:0}
+/* 體育賽事欄 */
+#sp-panel .sp-group{margin-bottom:10px}
+#sp-panel .sp-head{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:700}
+#sp-panel .sp-head .cnt{font-size:12px;color:var(--mut);font-weight:400}
+#sp-panel .sp-row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:6px;cursor:pointer}
+#sp-panel .sp-row:hover{border-color:var(--acc)}
+#sp-panel .sp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#sp-panel .sp-title{font-size:14px;font-weight:600;flex:1 1 auto;min-width:0}
+#sp-panel .sp-time{font-size:12px;color:var(--mut);white-space:nowrap}
+#sp-panel .sp-time.live{color:#f85149;font-weight:700}
+#sp-panel .sp-sub{font-size:12px;color:var(--mut);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
 
 
 
@@ -104,6 +117,7 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
   #op-panel .m-score { float:right; font-size:16px; font-weight:700; color:var(--gold); }
   #op-panel .m-league { font-size:12px; color:var(--dim); margin-top:4px; }
   #op-panel .badge { display:inline-block; background:var(--card2); border-radius:6px; padding:1px 7px; font-size:11px; margin-right:6px; }
+  #op-panel .badge.friendly { background:rgba(59,130,246,.2); color:#60a5fa; font-weight:700; }
   /* odds panel */
   #op-oddsPanel { display:none; margin-top:12px; border-top:1px solid var(--line); padding-top:12px; }
   #op-oddsPanel.open { display:block; }
@@ -138,52 +152,10 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
 </head>
 <body>
 <h1>Polymarket 持倉追蹤</h1>
-<div class="sub">唯讀 Polymarket 官方公開 API（data-api / gamma-api），唔儲存錢包憑證，亦唔提供交易功能。右欄為 Oddspedia 莊家賠率（第三方數據，只供參考）。</div>
+<div class="sub">唯讀 Polymarket 官方公開 API（data-api / gamma-api），唔儲存錢包憑證，亦唔提供交易功能。右欄為 Oddspedia 莊家賠率（第三方數據，只供參考）；最右欄為 Polymarket 體育賽事（即場＋未來 7 日）。</div>
 <div class="cols">
 <div class="col-left">
-<div class="tabs">
-<button class="tab active" id="tabPos" onclick="showTab('pos')">持倉工作台</button>
-<button class="tab" id="tabSearch" onclick="showTab('search')">市場搜尋</button>
-</div>
-<div id="viewPos">
-<div class="cards">
-<div class="card"><div class="k">總持倉價值（按現價估值）</div><div class="v num" id="statValue">—</div></div>
-<div class="card"><div class="k">未實現／累積盈虧（cash PnL）</div><div class="v num" id="statPnl">—</div></div>
-<div class="card"><div class="k">追蹤交易者</div><div class="v num" id="statTraders">—</div></div>
-<div class="card"><div class="k">持倉筆數</div><div class="v num" id="statCount">—</div></div>
-</div>
-<div class="bar">
-<button id="btnRefresh" onclick="loadAll()">手動更新數據</button>
-<span class="status" id="syncStatus">未載入</span>
-</div>
-<div class="collapse">
-<details>
-<summary>交易者名單（每行一個：名稱,錢包地址）</summary>
-<textarea id="traderEdit"></textarea>
-<div class="bar" style="margin-top:8px"><button class="ghost" onclick="saveTraders()">儲存名單並重新載入</button></div>
-</details>
-</div>
-<div class="bar">
-<input id="fKw" placeholder="關鍵字搜尋市場／交易者" oninput="renderTable()" style="flex:1;min-width:160px">
-<select id="fTrader" onchange="renderTable()"><option value="">全部交易者</option></select>
-<select id="fDir" onchange="renderTable()"><option value="">全部方向</option><option value="yes">睇好 / Yes</option><option value="no">睇淡 / No</option></select>
-<input id="fPmin" type="number" step="0.01" min="0" max="1" placeholder="現價 ≥" style="width:90px" oninput="renderTable()">
-<input id="fPmax" type="number" step="0.01" min="0" max="1" placeholder="現價 ≤" style="width:90px" oninput="renderTable()">
-<select id="fSettle" onchange="renderTable()">
-<option value="">全部結算期</option><option value="7">7日內結算</option><option value="30">30日內結算</option><option value="90">90日內結算</option><option value="far">90日以上</option><option value="past">已過期</option>
-</select>
-<select id="fSort" onchange="renderTable()">
-<option value="pnl">按盈虧排序</option><option value="value">按持倉金額排序</option><option value="price">按現價排序</option><option value="trade">按最後交易排序</option>
-</select>
-</div>
-<div id="posErr"></div>
-<div style="overflow-x:auto"><table>
-<thead><tr><th>市場</th><th>交易者</th><th>方向</th><th>持倉金額</th><th>Shares</th><th>均價</th><th>現價</th><th>最後交易</th><th>盈虧</th></tr></thead>
-<tbody id="posBody"><tr><td colspan="9" style="color:var(--mut)">撳「手動更新數據」載入持倉</td></tr></tbody>
-</table></div>
-<div class="note">持倉金額、現價、盈虧來自 Polymarket 官方 data-api；「最後交易」來自該交易者近期成交紀錄。</div>
-</div>
-<div id="viewSearch" style="display:none">
+<div id="viewSearch">
 <div class="bar">
 <input id="sKw" placeholder="輸入關鍵字，例如：Bitcoin、Phillies、Trump" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')doSearch()">
 <button id="btnSearch" onclick="doSearch()">搜尋市場</button>
@@ -223,93 +195,153 @@ footer{margin-top:24px;color:var(--mut);font-size:12px;text-align:center}
 </div>
 
 </div>
+<div class="col-sports">
+<div class="sp-panel" id="sp-panel">
+<h2>⚽ 體育賽事 <span class="tag open">Polymarket</span></h2>
+<div class="desc">Polymarket 全部體育賽事（即場＋未來 7 日），按運動分組、live 優先、開賽時間排序。撳入去睇市場詳情。</div>
+<div class="bar"><button onclick="loadSports(true)">↻ 更新賽事</button><span class="status" id="sp-meta" style="margin:0">載入中…</span></div>
+<div id="sp-list"></div>
+<div class="foot">數據來源：Polymarket 官方 Gamma API · 只顯示主盤（剔走半場／角球／更多市場等衍生盤）· 開賽時間為香港時間</div>
+</div>
+</div>
 </div>
 <footer>資料來源：Polymarket 官方 API（data-api.polymarket.com / gamma-api.polymarket.com）· 莊家賠率來自 Oddspedia（第三方，只供參考）· 頁面數據只在你撳更新時先會重新讀取</footer>
 <script>
 "use strict";
-const TRADERS_DEFAULT=[
-["swisstony","0x204f72f35326db932158cba6adff0b9a1da95e14"],
-["rn1","0x2005d16a84ceefa912d4e380cd32e7ff827875ea"],
-["djdjdjekekek","0x6d20c35f65d9899b6d6b74f8466e824580f9a165"],
-["verylucky888","0x6d3c5bd13984b2de47c3a88ddc455309aab3d294"],
-["homerunhazard","0x5268527977f700f9bf9b6d5cd843859e4e70135d"],
-["hvab","0x8546a601f7c7cc3dae7141f20b0e09e42bbf35b8"],
-["yesmate","0x5d7639ed5fd3c5ebf0fc69d548e1046acd0f9168"],
-["0x2c33…0563","0x2c335066fe58fe9237c3d3dc7b275c2a034a0563"],
-["0x076d…388d4c","0x076daa87c4fe1a85402a9b6b8e0a866224388d4c"],
-["ferrarichampions2026","0xfe787d2da716d60e8acff57fb87eb13cd4d10319"]];
-const WINDOWS=[["24小時",86400],["3小時",10800],["1小時",3600],["15分鐘",900],["5分鐘",300],["3分鐘",180],["1分鐘",60]];
-let TRADERS=[];
-try{TRADERS=JSON.parse(localStorage.getItem("pm_traders")||"null")||TRADERS_DEFAULT.map(t=>({name:t[0],wallet:t[1]}));}catch(e){TRADERS=TRADERS_DEFAULT.map(t=>({name:t[0],wallet:t[1]}));}
-let POSITIONS=[],LAST_TRADE={};
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function fmtUSD(x){if(x==null||isNaN(x))return "—";const s=x<0?"-":"";x=Math.abs(x);return s+"$"+x.toLocaleString("en-US",{maximumFractionDigits:2,minimumFractionDigits:2});}
 function fmtNum(x,d){if(x==null||isNaN(x))return "—";return Number(x).toLocaleString("en-US",{maximumFractionDigits:d==null?2:d,minimumFractionDigits:d==null?2:d});}
 function fmtShares(x){if(x==null||isNaN(x))return "—";return Number(x).toLocaleString("en-US",{maximumFractionDigits:2});}
-function timeAgo(ts){if(!ts)return "—";const s=Date.now()/1000-ts;if(s<0)return "—";if(s<60)return Math.floor(s)+"秒前";if(s<3600)return Math.floor(s/60)+"分鐘前";if(s<86400)return Math.floor(s/3600)+"小時前";return Math.floor(s/86400)+"日前";}
 function shortW(w){return w?w.slice(0,6)+"…"+w.slice(-4):"—";}
 function dname(h){const n=h.name||"",p=h.pseudonym||"";if(n&&!/^0x[0-9a-fA-F]{40}-\d+$/.test(n))return n;return p||shortW(h.proxy_wallet);}
 function parseJSON(s,fb){try{const v=JSON.parse(s);return v==null?fb:v;}catch(e){return fb;}}
 async function api(url){const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();if(d&&Array.isArray(d.data)&&d.pagination)return d.data;return d;}
-function showTab(t){$("viewPos").style.display=t==="pos"?"":"none";$("viewSearch").style.display=t==="search"?"":"none";$("tabPos").classList.toggle("active",t==="pos");$("tabSearch").classList.toggle("active",t==="search");}
-function refreshTraderEditor(){$("traderEdit").value=TRADERS.map(t=>t.name+","+t.wallet).join("\n");
-const sel=$("fTrader");sel.innerHTML='<option value="">全部交易者</option>'+TRADERS.map(t=>'<option value="'+esc(t.wallet)+'">'+esc(t.name)+'</option>').join("");}
-function saveTraders(){const lines=$("traderEdit").value.split("\n").map(s=>s.trim()).filter(Boolean);const arr=[];
-for(const ln of lines){const i=ln.indexOf(",");if(i<0)continue;const name=ln.slice(0,i).trim(),w=ln.slice(i+1).trim();if(/^0x[0-9a-fA-F]{40}$/.test(w))arr.push({name:name||shortW(w),wallet:w});}
-if(!arr.length){alert("名單無效：每行格式為 名稱,0x錢包地址");return;}
-TRADERS=arr;try{localStorage.setItem("pm_traders",JSON.stringify(arr));}catch(e){}
-refreshTraderEditor();loadAll();}
-async function loadAll(){
-const btn=$("btnRefresh");btn.disabled=true;btn.textContent="載入中…";$("posErr").innerHTML="";
-$("syncStatus").textContent="正在連線至 Polymarket 官方 API…";
-try{
-const out=await Promise.allSettled(TRADERS.map(async t=>{
-const pos=await api("https://data-api.polymarket.com/v2/positions?user="+t.wallet+"&limit=500").catch(()=>[]);
-let tr=[];try{tr=await api("https://data-api.polymarket.com/v2/trades?user="+t.wallet+"&limit=200");}catch(e){}
-return {t,pos:pos||[],tr:tr||[]};}));
-POSITIONS=[];LAST_TRADE={};
-for(const r of out){if(r.status!=="fulfilled")continue;const {t,pos,tr}=r.value;
-for(const p of pos){POSITIONS.push(Object.assign({traderName:t.name,traderWallet:t.wallet},p));}
-const lt={};for(const x of tr){if(!x||!x.token_id)continue;const ts=+x.timestamp||0;if(!lt[x.token_id]||ts>lt[x.token_id])lt[x.token_id]=ts;}
-LAST_TRADE[t.wallet]=lt;}
-const tv=POSITIONS.reduce((a,p)=>a+(+p.current_value||0)/1e6,0);
-const pnl=POSITIONS.reduce((a,p)=>a+(+p.total_pnl||0)/1e6,0);
-$("statValue").textContent=fmtUSD(tv);
-const pe=$("statPnl");pe.textContent=(pnl>=0?"+":"")+fmtUSD(pnl).replace("$-","-$");pe.className="v num "+(pnl>=0?"up":"down");
-$("statTraders").textContent=TRADERS.length+" 位";
-$("statCount").textContent=POSITIONS.length+" 筆";
-$("syncStatus").textContent="已更新："+new Date().toLocaleString("zh-HK",{hour12:false});
-renderTable();
-}catch(e){$("posErr").innerHTML='<div class="err">載入失敗：'+esc(e.message)+'，請稍後再撳手動更新。</div>';$("syncStatus").textContent="載入失敗";}
-btn.disabled=false;btn.textContent="手動更新數據";}
-function dirOf(p){const oi=+p.outcome_index;const oc=String(p.outcome||"");
-if(oc.toLowerCase()==="yes"||oi===0&&/^(yes|no)$/i.test(oc))return oc.toLowerCase()==="no"?"no":"yes";
-if(oc.toLowerCase()==="no")return "no";return "other";}
-function renderTable(){
-const kw=$("fKw").value.trim().toLowerCase(),tw=$("fTrader").value,dd=$("fDir").value;
-const pmin=parseFloat($("fPmin").value),pmax=parseFloat($("fPmax").value),st=$("fSettle").value,sort=$("fSort").value;
-const now=Date.now();
-let rows=POSITIONS.filter(p=>{
-if(kw&&!(String(p.title||"").toLowerCase().includes(kw)||String(p.traderName||"").toLowerCase().includes(kw)))return false;
-if(tw&&p.traderWallet!==tw)return false;
-const d=dirOf(p);if(dd==="yes"&&d!=="yes")return false;if(dd==="no"&&d!=="no")return false;
-const cp=+p.current_price;if(!isNaN(pmin)&&cp<pmin)return false;if(!isNaN(pmax)&&cp>pmax)return false;
-if(st){const ed=p.endDate?new Date(p.endDate).getTime():null;if(ed==null)return false;const days=(ed-now)/86400000;
-if(st==="past"&&days>=0)return false;if(st==="7"&&(days<0||days>7))return false;
-if(st==="30"&&(days<0||days>30))return false;if(st==="90"&&(days<0||days>90))return false;
-if(st==="far"&&days<=90)return false;}
-return true;});
-const val=r=>(+r.current_value||0)/1e6,pnl=r=>(+r.total_pnl||0)/1e6;
-rows.sort((a,b)=>sort==="value"?val(b)-val(a):sort==="price"?(+b.current_price||0)-(+a.current_price||0):sort==="trade"?((LAST_TRADE[b.traderWallet]||{})[b.token_id]||0)-((LAST_TRADE[a.traderWallet]||{})[a.token_id]||0):pnl(b)-pnl(a));
-const tb=$("posBody");
-if(!rows.length){tb.innerHTML='<tr><td colspan="9" style="color:var(--mut)">沒有符合篩選嘅持倉</td></tr>';return;}
-tb.innerHTML=rows.map(p=>{
-const d=dirOf(p),v=val(p),pl=pnl(p);
-const tag=d==="yes"?'<span class="tag yes">YES 睇好</span>':d==="no"?'<span class="tag no">NO 睇淡</span>':'<span class="tag">'+esc(p.outcome||"—")+'</span>';
-const lt=(LAST_TRADE[p.traderWallet]||{})[p.token_id];
-return "<tr><td>"+esc(p.title||"—")+"</td><td>"+esc(p.traderName)+"</td><td>"+tag+"</td><td class='num'>"+fmtUSD(v)+"</td><td class='num'>"+fmtShares(p.current_size)+"</td><td class='num'>"+fmtNum(p.avg_price)+"</td><td class='num'>"+fmtNum(p.current_price)+"</td><td>"+timeAgo(lt)+"</td><td class='num "+(pl>=0?"up":"down")+"'>"+(pl>=0?"+":"")+fmtUSD(pl).replace("$-","-$")+"</td></tr>";}).join("");}
+/* 淨買賣時間窗口（市場詳情用）：24小時／3小時／1小時／15分鐘／5分鐘／3分鐘／1分鐘 */
+const WINDOWS=[["24小時",86400],["3小時",10800],["1小時",3600],["15分鐘",900],["5分鐘",300],["3分鐘",180],["1分鐘",60]];
+/* ---------- 體育賽事欄：Polymarket 全部體育賽事，分運動、live 優先、開賽時間排序 ----------
+   API 實測結論（2026-12-01）：
+   - /events 嘅 tag 參數會被忽略，要用 tag_slug=<sport>；startDate 係市場上架日，唔係開賽時間，開賽時間係 startTime（無就用 endDate）；
+   - limit>50 要 gzip（瀏覽器 fetch 自動處理），limit=100 得；offset 上限約 2000，靠 offset 搵唔到近期賽事；
+   - 要用 order=endDate&ascending=true（結算日由近到遠）＋ end_date_min/max 窗口，再喺瀏覽器按 startTime 過濾；實測：startDate desc 會漏早幾日上架嘅大場（阿仙奴 11/24 上架要 ~47 頁先搵到），endDate asc 6 頁足球搵到阿仙奴（146 場）、8 頁網球搵到 Gurugram（633 場）；
+   - 全體育 tag_slug=sports 一次過拎會漏早幾日上架嘅大場（如阿仙奴），所以分運動逐個 tag 拎；
+   - 衍生盤標題一定有「 - 」後綴（半場／角球／更多市場），主盤無；live 用 startTime＋運動典型時長判斷。 */
+const SPORTS_LIST=[
+  ["soccer","⚽ 足球",150,6],
+  ["basketball","🏀 籃球",180,5],
+  ["tennis","🎾 網球",240,8],
+  ["american-football","🏈 美式足球",210,3],
+  ["baseball","⚾ 棒球",240,3],
+  ["ice-hockey","🏒 冰球",180,3],
+  ["mma","🥊 綜合格鬥",180,2],
+  ["cricket","🏏 板球",360,3],
+  ["table-tennis","🏓 乒乓球",60,6],
+  ["golf","⛳ 高爾夫",600,2],
+  ["rugby","🏉 欖球",150,2],
+  ["boxing","🥊 拳擊",120,2],
+  ["volleyball","🏐 排球",150,2],
+  ["esports","🎮 電競",180,3],
+];
+const SPORTS_DAYS=7;
+let SPORTS_DATA=[];
+let SPORTS_COLLAPSED={};
+let SPORTS_LOADING=false;
+function spKickoff(e){const s=e.startTime||e.endDate||"";const t=Date.parse(s);return isNaN(t)?null:t;}
+function spFmtTime(t){
+  const d=new Date(t),now=new Date();
+  const md=function(x){return x.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",month:"numeric",day:"numeric",hour12:false});};
+  const hm=d.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",hour12:false});
+  const dd=md(d);
+  if(dd===md(now))return "今日 "+hm;
+  if(dd===md(new Date(now.getTime()+86400000)))return "明日 "+hm;
+  return dd+" "+hm;
+}
+async function spFetchSport(slug,maxPages,edMin,edMax){
+  const out=[];
+  for(let p=0;p<maxPages;p++){
+    const url="https://gamma-api.polymarket.com/events?tag_slug="+slug+"&active=true&closed=false&limit=100&offset="+(p*100)+"&order=endDate&ascending=true&end_date_min="+encodeURIComponent(edMin)+"&end_date_max="+encodeURIComponent(edMax);
+    let evs;
+    try{evs=await api(url);}catch(e){break;}
+    if(!Array.isArray(evs)||!evs.length)break;
+    out.push.apply(out,evs);
+    if(evs.length<100)break;
+  }
+  return out;
+}
+async function loadSports(manual){
+  if(SPORTS_LOADING)return;
+  SPORTS_LOADING=true;
+  const meta=$("sp-meta");if(meta)meta.textContent="載入中…";
+  const now=Date.now();
+  const edMin=new Date(now-24*3600000).toISOString();
+  const edMax=new Date(now+14*24*3600000).toISOString();
+  const winStart=now-6*3600000,winEnd=now+SPORTS_DAYS*24*3600000;
+  const jobs=SPORTS_LIST.map(function(sp){
+    return spFetchSport(sp[0],sp[3],edMin,edMax).then(function(evs){return {sp:sp,evs:evs};}).catch(function(){return {sp:sp,evs:[]};});
+  });
+  const results=await Promise.all(jobs);
+  const seen={};
+  const groups=[];
+  for(const r of results){
+    const slug=r.sp[0],label=r.sp[1],liveMin=r.sp[2];
+    const items=[];
+    for(const e of r.evs){
+      if(!e||!e.slug||seen[e.slug])continue;
+      const title=e.title||"";
+      if(title.indexOf(" - ")>=0)continue;
+      if(!e.sport)continue;
+      const t=spKickoff(e);
+      if(t==null||t<winStart||t>winEnd)continue;
+      const mkts=(e.markets||[]).filter(function(m){return m&&m.active&&!m.closed&&m.conditionId;});
+      if(!mkts.length)continue;
+      const m=mkts[0];
+      const isLive=(t<=now&&now<=t+liveMin*60000);
+      seen[e.slug]=1;
+      items.push({
+        sport:slug,label:label,title:title,
+        league:(e.sport&&e.sport.name)||"",
+        startTime:t,live:isLive,
+        vol:parseFloat(e.volume)||0,
+        market:{eventTitle:title,eventSlug:e.slug,live:isLive,cond:m.conditionId,question:m.question||title,
+          outcomes:parseJSON(m.outcomes,["Yes","No"]),prices:parseJSON(m.outcomePrices,[]).map(Number),
+          tokens:parseJSON(m.clobTokenIds,[]),volume:parseFloat(m.volume)||0,endDate:m.endDateIso||m.endDate}
+      });
+    }
+    items.sort(function(a,b){return ((b.live?1:0)-(a.live?1:0))||(a.startTime-b.startTime);});
+    if(items.length)groups.push({slug:slug,label:label,items:items});
+  }
+  SPORTS_DATA=groups;
+  renderSports();
+  if(meta){
+    const total=groups.reduce(function(n,g){return n+g.items.length;},0);
+    const liveN=groups.reduce(function(n,g){return n+g.items.filter(function(x){return x.live;}).length;},0);
+    meta.textContent="共 "+total+" 場（即場 "+liveN+" 場）· "+new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  }
+  SPORTS_LOADING=false;
+}
+function renderSports(){
+  const box=$("sp-list");if(!box)return;
+  if(!SPORTS_DATA.length){box.innerHTML='<div class="note">暫無即場／未來 7 日賽事</div>';return;}
+  box.innerHTML=SPORTS_DATA.map(function(g,gi){
+    const collapsed=SPORTS_COLLAPSED[g.slug];
+    const liveN=g.items.filter(function(x){return x.live;}).length;
+    const rows=collapsed?"":g.items.map(function(it,ii){
+      const timeHtml=it.live?'<span class="sp-time live">🔴 即場</span>':'<span class="sp-time">'+esc(spFmtTime(it.startTime))+'</span>';
+      return '<div class="sp-row" onclick="openSportsEvent('+gi+','+ii+')"><div class="sp-top"><span class="sp-title">'+esc(it.title)+'</span>'+timeHtml+'</div><div class="sp-sub"><span>'+esc(it.league)+'</span><span>Volume '+fmtUSD(it.vol)+'</span></div></div>';
+    }).join("");
+    return '<div class="sp-group"><div class="sp-head" onclick="toggleSportGroup(\''+g.slug+'\')"><span>'+esc(g.label)+'</span><span class="cnt">'+(liveN?liveN+" 場即場 · ":"")+g.items.length+" 場 "+(collapsed?"▸":"▾")+'</span></div>'+rows+'</div>';
+  }).join("");
+}
+function toggleSportGroup(slug){SPORTS_COLLAPSED[slug]=!SPORTS_COLLAPSED[slug];renderSports();}
+function openSportsEvent(gi,ii){
+  const g=SPORTS_DATA[gi];if(!g)return;
+  const it=g.items[ii];if(!it||!it.market)return;
+  SEARCH_CACHE=[it.market];
+  $("searchResults").innerHTML='<div class="mkt" onclick="openMarket(0)"><div class="t">'+(it.live?'<span class="tag live">即場</span> ':'')+'<span class="tag open">進行中</span> '+esc(it.market.question)+'</div><div class="meta"><span>'+esc(it.market.prices.map(function(p,j){return (it.market.outcomes[j]||"")+" "+(isNaN(p)?"—":p.toFixed(2));}).join(" · "))+'</span><span>Volume '+fmtUSD(it.market.volume)+'</span></div></div>';
+  $("searchStatus").textContent="體育賽事："+it.title;
+  openMarket(0);
+}
 /* ---------- market detail ---------- */
 let SEARCH_CACHE=[];
 let CURRENT_MARKET=-1;
@@ -472,25 +504,29 @@ const OI_RPCS=["https://polygon-bor.publicnode.com","https://polygon.llamarpc.co
 async function oiRpcOne(url,method,params,timeoutMs){
 const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs||4000);
 try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params}),signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(j.error)throw new Error("RPC err");return j.result;}catch(e){clearTimeout(t);throw e;}}
-async function oiRpc(method,params){
+async function oiRpc(method,params,timeoutMs){
 let lastErr=null;
-for(const u of OI_RPCS){try{return await oiRpcOne(u,method,params,4000);}catch(e){lastErr=e;}}
+for(const u of OI_RPCS){try{return await oiRpcOne(u,method,params,timeoutMs||4000);}catch(e){lastErr=e;}}
 throw lastErr||new Error("all RPCs failed");}
-async function oiGetLogs(topic,cond,fromB,toB){
+async function oiGetLogs(topic,cond,fromB,toB,timeoutMs){
 const base={address:OI_CTF,fromBlock:"0x"+fromB.toString(16),toBlock:"0x"+toB.toString(16)};
-try{return await oiRpc("eth_getLogs",[{...base,topics:[topic,null,null,cond]}]);}
-catch(e){return await oiRpc("eth_getLogs",[{...base,topics:[topic]}]);}}
-async function fetchChainDeltaOi(cond,winS){
-const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("chain OI timeout")),10000));
+/* 只用 topics[3]=condition 過濾版：唔用無過濾版做後備 — 無過濾版一次過返成個合約全部 split／merge，5000 個區塊 15 秒以上都攞唔完，只會燒晒超時預算。 */
+return await oiRpc("eth_getLogs",[{...base,topics:[topic,null,null,cond]}],timeoutMs);}
+async function fetchChainDeltaOi(cond,winS,timeoutMs){
+const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("chain OI timeout")),timeoutMs||10000));
 const work=(async()=>{
-const latest=parseInt(await oiRpc("eth_blockNumber",[]),16);
-const blk=await oiRpc("eth_getBlockByNumber",["latest",false]);
+const latest=parseInt(await oiRpc("eth_blockNumber",[],8000),16);
+const blk=await oiRpc("eth_getBlockByNumber",["latest",false],8000);
 const nowTs=parseInt(blk.timestamp,16);
 const fromB=Math.round(latest-winS/2.05);
 const condL=cond.toLowerCase();
 const sum=logs=>{let s=0;for(const l of logs){if((l.topics[3]||"").toLowerCase()===condL){try{s+=Number(BigInt("0x"+l.data.slice(130,194)))/1e6;}catch(e){}}}return s;};
-const [a,b]=await Promise.all([oiGetLogs(OI_TOPIC_SPLIT,condL,fromB,latest),oiGetLogs(OI_TOPIC_MERGE,condL,fromB,latest)]);
-return {dOiSh:sum(a)-sum(b),fromB,toB:latest};
+/* 分段攞 logs：公開 RPC 限 eth_getLogs 最多 10,000 個區塊（publicnode 實測「exceed maximum block range: 10000」），6 小時約 10,500 個區塊，一次過問會被拒；切成 ≤5,000 區塊一段並行問，齊晒先計（缺一段就回 null，唔用唔齊嘅數）。每程 RPC 超時 8 秒：熱門市場過濾版查詢都要 ~3.7 秒，4 秒會誤殺。 */
+const CHUNK=5000;
+const ranges=[];for(let s=fromB;s<=latest;s+=CHUNK)ranges.push([s,Math.min(s+CHUNK-1,latest)]);
+const all=await Promise.all(ranges.flatMap(([a,b])=>[oiGetLogs(OI_TOPIC_SPLIT,condL,a,b,8000),oiGetLogs(OI_TOPIC_MERGE,condL,a,b,8000)]));
+if(all.some(x=>x==null))return null;
+return {dOiSh:all.reduce((t,logs,i)=>t+(i%2===0?sum(logs):-sum(logs)),0),fromB,toB:latest};
 })();
 try{return await Promise.race([work,timeout]);}catch(e){return null;}}
 function renderAlerts(alerts,oc0,oc1,holdMap){
@@ -577,16 +613,22 @@ else if(pref>0.2)prefLabel="莊家輕度偏好主隊贏";
 else if(pref>=-0.2)prefLabel="莊家無單邊啟示";
 else if(pref>=-0.5)prefLabel="莊家輕度偏好客隊贏";
 else prefLabel="莊家極度偏好客隊贏";}
-/* ===== Feature 2：真錢純度 = ΔOI／ΔVolume（30 分鐘窗口）=====
+/* ===== Feature 2：真錢純度 = ΔOI／ΔVolume（自適應窗口：30 分鐘起，靜市逐級拉長到 6 小時）=====
    ΔVolume：窗口內成交 $ 總額（trades 已有）。
    ΔOI：優先用鏈上 logs 即時計（v7 已驗證）：開市場嗰陣問 Polygon 公開 RPC，攞過去
-   30 分鐘窗口內呢個市場嘅 PositionSplit／PositionsMerge，ΔOI 股數 = split − merge。
+   揀定嘅窗口內呢個市場嘅 PositionSplit／PositionsMerge，ΔOI 股數 = split − merge。
+   6 小時窗口約 10,500 個區塊，超公開 RPC 嘅 10,000 區塊上限，要切段攞（見 fetchChainDeltaOi）。
    一開即有數，唔使等 30 分鐘基線。RPC 全部唔通先跌返去 localStorage 快照版
    （每次開市場存一個快照，搵最接近 30 分鐘前嗰個做基線；第一次開會顯示「基線收集中」）。
    ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP（無就用現價）。 */
-const PURITY_WIN_S=30*60,PURITY_MIN_VOL=100;
-const winTrades=trades.filter(t=>t&&t.timestamp&&(nowS-(+t.timestamp))<=PURITY_WIN_S);
-const dVol30=winTrades.reduce((a,t)=>a+(+t.size||0)*(+t.price||0),0);
+const PURITY_MIN_VOL=100;
+/* 自適應窗口（2026-12-01）：30 分鐘成交唔夠 $100 嗰陣逐級拉長（1／2／3／6 小時），取最短夠數嗰個窗口；6 小時都唔夠就繼續顯示「—」。ΔOI 跟返同一窗口計，拉長嗰陣要再問多次鏈上 logs（只限靜市）。 */
+const PURITY_WINS=[[1800,"30 分鐘"],[3600,"1 小時"],[7200,"2 小時"],[10800,"3 小時"],[21600,"6 小時"]];
+const dVolOf=ws=>trades.filter(t=>t&&t.timestamp&&(nowS-(+t.timestamp))<=ws).reduce((a,t)=>a+(+t.size||0)*(+t.price||0),0);
+let purityWinS=1800,purityWinLabel="30 分鐘",dVolWin=dVolOf(1800),dVol6h=dVolOf(21600),purityQual=false;
+for(const [ws,lbl] of PURITY_WINS){if(dVolOf(ws)>=PURITY_MIN_VOL){purityWinS=ws;purityWinLabel=lbl;dVolWin=dVolOf(ws);purityQual=true;break;}}
+if(!purityQual){purityWinS=21600;purityWinLabel="6 小時";dVolWin=dVol6h;}
+const winTrades=trades.filter(t=>t&&t.timestamp&&(nowS-(+t.timestamp))<=purityWinS);
 const yesWin=winTrades.filter(t=>+t.outcome_index===0);
 const yesVolSh=yesWin.reduce((a,t)=>a+(+t.size||0),0);
 const vwapYes=yesVolSh>0?yesWin.reduce((a,t)=>a+(+t.size||0)*(+t.price||0),0)/yesVolSh:null;
@@ -604,16 +646,26 @@ try{localStorage.setItem(snapKey,JSON.stringify(snaps));}catch(e){}
 let dOiSh=null,dOiUsd=null,purity=null,purityNote="",oiSrc="";
 const setPurity=()=>{
 if(pxRef!=null)dOiUsd=dOiSh*pxRef;
-if(dVol30>=PURITY_MIN_VOL&&dOiUsd!=null)purity=dOiUsd/dVol30;
-else if(dVol30<PURITY_MIN_VOL)purityNote="窗口成交太少（30 分鐘內成交 "+fmtUSD(dVol30)+"），比值唔準。";
+if(dVolWin>=PURITY_MIN_VOL&&dOiUsd!=null)purity=dOiUsd/dVolWin;
+else if(dVolWin<PURITY_MIN_VOL)purityNote="窗口成交太少（6 小時內成交 "+fmtUSD(dVol6h)+"），比值唔準。";
 else purityNote="未能計出（欠價格）。";};
+if(purityWinS===1800){
 if(chainOi!=null){dOiSh=chainOi.dOiSh;oiSrc="鏈上即時";setPurity();}
 else if(!baseSnap){oiSrc="快照";purityNote="鏈上 RPC 暫時唔通，改用快照版：呢個市場 30 分鐘前未有快照，宜家已記錄基線，下次再開（30 分鐘後）就有數。";}
 else{dOiSh=tot0-(baseSnap.tot0||0);oiSrc="快照（鏈上 RPC 暫時唔通）";setPurity();}
+}else{
+/* 拉長／顯示 6 小時窗口要跟返同一窗口嘅 ΔOI，鏈上 logs 再問多次（分段攞）；問唔到就顯示「—」（快照基線只啱 30 分鐘窗口，唔啱拉長窗口）。6 小時都唔夠 $100 嗰陣，比值本身已經唔出，備註講成交太少，唔講 RPC。公開 RPC 間歇唔穩，失敗嗰陣重試一次。 */
+let chainOiExt=await fetchChainDeltaOi(m.cond,purityWinS,20000).catch(()=>null);
+if(chainOiExt==null){chainOiExt=await fetchChainDeltaOi(m.cond,purityWinS,20000).catch(()=>null);}
+if(CURRENT_COND!==m.cond)return;
+if(chainOiExt!=null){dOiSh=chainOiExt.dOiSh;oiSrc="鏈上即時";setPurity();}
+else if(purityQual){oiSrc="";purityNote="鏈上 RPC 暫時唔通，拉長窗口計唔到 ΔOI。";}
+else{oiSrc="";purityNote="窗口成交太少（6 小時內成交 "+fmtUSD(dVol6h)+"），比值唔準。";}
+}
 /* 價格方向：窗口頭 10 分鐘 Yes VWAP vs 尾 10 分鐘 Yes VWAP */
 let pxChgTxt="";
 if(yesWin.length>=4){
-const early=yesWin.filter(t=>(nowS-(+t.timestamp))>20*60),late=yesWin.filter(t=>(nowS-(+t.timestamp))<=10*60);
+const early=yesWin.filter(t=>(nowS-(+t.timestamp))>purityWinS*2/3),late=yesWin.filter(t=>(nowS-(+t.timestamp))<=purityWinS/3);
 const vw=arr=>{const s=arr.reduce((a,t)=>a+(+t.size||0),0);return s>0?arr.reduce((a,t)=>a+(+t.size||0)*(+t.price||0),0)/s:null;};
 const pe=vw(early),pl=vw(late);
 if(pe!=null&&pl!=null){const chg=(pl-pe)*100;pxChgTxt="Yes 價：窗口初 "+pe.toFixed(2)+" → 窗口尾 "+pl.toFixed(2)+"（"+(chg>=0?"+":"")+chg.toFixed(2)+" 點）";}
@@ -663,11 +715,11 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div class="bar"><button class="ghost" onclick="closeMarket()" style="margin-right:8px">✕ 關閉</button><button class="ghost" onclick="refreshMarket()">更新市場數據</button><span class="status">撳按鈕重新讀取持倉者及成交數據</span><span class="status">數據更新時間：'+updTime+'</span></div>'
 +'<div style="font-size:14px;color:#60a5fa;font-weight:700;line-height:1.7;margin-bottom:8px">請教Gemini適合的注碼（參考：market volume 的 0.5% = '+fmtUSD(m.volume*0.005)+'）<br>籃球只參與NBA(第4節)，NCAAB(下半場尾部)，不參與OT，且比數窄及利潤闊，+100或以下才入手<br>適當時收手，留得青山在，哪怕無柴燒！<br>absolute value重要過比例value上的變化trend.</div>'
 +'<div class="meta" style="font-size:12px;color:var(--mut);margin-bottom:10px">Volume '+fmtUSD(m.volume)+(evVol!=null&&evVol>m.volume+0.01?' · 同場總投注 <span style="color:#f85149;font-weight:700">'+fmtUSD(evVol)+'</span>':'')+(m.endDate?' · 結算 '+esc(String(m.endDate).slice(0,10)):'')+'</div>'
-+'<div class="grid2"><div class="card"><div class="k">全市場 '+esc(oc0)+' 總 shares（'+(all0.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot0)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc0)+' 勝出，派彩總額 '+fmtUSD(tot0)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="0">計算中…</span><span class="profittick" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv totprofitret" data-oi="0">計算中…</span></div><span class="adjprof" data-oi="0">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div></div>'
-+'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="1">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv totprofitret" data-oi="1">計算中…</span></div><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
-+'<div class="spreadbox"><div class="prow"><span class="pl">利潤差（全部持倉者）</span><span class="pv"><span class="profitdiff">計算中…</span></span></div><div class="prow"><span class="pl">利潤差（散戶版，已濾走做市商）</span><span class="pv"><span class="profitdiffret">計算中…</span></span></div><div class="spreadnote">（主隊總潛在利潤 − 客隊總潛在利潤）÷（兩邊總潛在利潤之和）；正數 = 主隊嗰邊利潤較大。卡上面綠色 ✓ 標示總潛在利潤較細嗰邊。</div></div>'
-+'<div class="metricbox"><div class="prow"><span class="pl" style="color:#60a5fa">散戶單邊偏好度（已濾做市商）</span><span class="pv" style="color:#60a5fa">'+prefTxt+'</span></div><div class="metricdetail">'+(prefLabel?prefLabel+' · ':'')+'散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包（雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個），剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股</div></div>'
-+'<div class="metricbox"><div class="prow"><span class="pl" style="color:var(--txt)">真錢純度 ΔOI／ΔVolume（30 分鐘）</span><span class="pv" style="color:var(--txt)">'+purityTxt+'</span></div><div class="metricdetail">'+(purityLabel?purityLabel+' · ':'')+'ΔOI '+(dOiSh==null?"—":(dOiSh>=0?"+":"")+fmtShares(dOiSh)+" 股（≈ "+(dOiUsd==null?"—":fmtUSD(dOiUsd))+"）")+' · ΔVolume（30 分鐘）'+fmtUSD(dVol30)+' · 官方 OI（priced gross）'+(oiVal==null?"—":fmtUSD(oiVal))+(oiSrc?' · ΔOI 來源：'+oiSrc:'')+(baseSnap&&chainOi==null?' · 基線 '+new Date(baseSnap.t).toLocaleString("zh-HK",{hour12:false}):"")+(purityNote?' · '+purityNote:"")+(pxChgTxt?' · '+pxChgTxt:"")+'</div></div>'
++'<div class="grid2"><div class="card"><div class="k">全市場 '+esc(oc0)+' 總 shares（'+(all0.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot0)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc0)+' 勝出，派彩總額 '+fmtUSD(tot0)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="0">計算中…</span><span class="profittick" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv"><span class="totprofitret" data-oi="0">計算中…</span><span class="profittickret" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><span class="adjprof" data-oi="0">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div></div>'
++'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="1">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv"><span class="totprofitret" data-oi="1">計算中…</span><span class="profittickret" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
++'<div class="spreadbox"><div class="prow"><span class="pl">利潤差（全部持倉者）</span><span class="pv"><span class="profitdiff">計算中…</span></span></div><div class="prow"><span class="pl">利潤差（散戶版，已濾走做市商）</span><span class="pv"><span class="profitdiffret">計算中…</span></span></div></div>'
++'<div class="metricbox"><div class="prow"><span class="pl" style="color:#60a5fa">散戶單邊偏好度（已濾做市商）</span><span class="pv" style="color:#60a5fa">'+prefTxt+(prefLabel?' <span style="font-size:13px;font-weight:400">'+prefLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包（雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個），剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股</div></div>'
++'<div class="metricbox"><div class="prow"><span class="pl" style="color:var(--txt)">真錢純度 ΔOI／ΔVolume（'+purityWinLabel+'）</span><span class="pv" style="color:var(--txt)">'+purityTxt+(purityLabel?' <span style="font-size:13px;font-weight:400">'+purityLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'ΔOI '+(dOiSh==null?"—":(dOiSh>=0?"+":"")+fmtShares(dOiSh)+" 股（≈ "+(dOiUsd==null?"—":fmtUSD(dOiUsd))+"）")+' · ΔVolume（'+purityWinLabel+'）'+fmtUSD(dVolWin)+' · 官方 OI（priced gross）'+(oiVal==null?"—":fmtUSD(oiVal))+(oiSrc?' · ΔOI 來源：'+oiSrc:'')+(baseSnap&&chainOi==null?' · 基線 '+new Date(baseSnap.t).toLocaleString("zh-HK",{hour12:false}):"")+(purityNote?' · '+purityNote:"")+(pxChgTxt?' · '+pxChgTxt:"")+'</div></div>'
 +'<h3 style="margin:14px 0 8px">🚨 大額交易警示 <span class="status">門檻 '+fmtShares(ALERT_MIN_SHARES)+' shares · 累積 '+allAlerts.length+' 則</span> <button class="ghost" onclick="clearAlerts()">清除累積紀錄</button></h3>'
 +renderAlerts(allAlerts,oc0,oc1,holdMap)
 +'<div class="note">大額買入：單筆買入 ≥ 50,000 shares。大額賣出：單筆賣出 ≥ 50,000 shares。對家大額買入：單筆買入 ≥ 50,000 shares，而該交易者目前持有對家倉位（按最新持倉榜判斷）；符合對家條件嘅買入只會出「對家大額買入」一則，唔會重複。掃描最近最多 5,000 筆成交（約 6 小時內）；警示存喺呢部機嘅瀏覽器累積保留，撳「清除累積紀錄」可刪除。注意：官方 trades API 返唔齊舊成交，個別大額交易可能漏報；超過 6 小時前嘅大額交易亦唔會被掃到。</div>'
@@ -678,7 +730,7 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top0.map(hrow).join("")+rr0+tr0+'</table></div>'
 +'<h3 style="margin:14px 0 8px">'+esc(oc1)+' 首 20 名持倉者</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top1.map(hrow).join("")+rr1+tr1+'</table></div>'
-+'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）；每張卡下面亦有「散戶總潛在利潤」，即係剔走做市商後嗰邊持倉者嘅總潛在利潤。兩張卡下面嘅綠色「利潤差（全部持倉者）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「利潤差（散戶版，已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；卡上面嘅 ✓ 只跟上面全部持倉者嗰行；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。每張卡下面亦有一行「散戶修正總潛在利潤」，同一條公式但只計散戶持倉者，最低嗰個同樣有藍色 ✓；其他市場嘅散戶要另外攞成交紀錄先認到做市商，載入會慢啲，攞唔到會顯示「未能計算」。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（30 分鐘窗口）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；窗口成交少過 $100 唔出比值。'+covNote+'</div></div>';
++'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最多 5,000 筆，約 6 小時內）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）；每張卡下面亦有「散戶總潛在利潤」，即係剔走做市商後嗰邊持倉者嘅總潛在利潤。兩張卡下面嘅綠色「利潤差（全部持倉者）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「利潤差（散戶版，已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；散戶行嘅 ✓ 跟散戶版比值（負數 → 主隊左卡散戶總潛在利潤旁，正數 → 客隊右卡旁，零 → 兩邊都無）；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。每張卡下面亦有一行「散戶修正總潛在利潤」，同一條公式但只計散戶持倉者，最低嗰個同樣有藍色 ✓；其他市場嘅散戶要另外攞成交紀錄先認到做市商，載入會慢啲，攞唔到會顯示「未能計算」。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（窗口預設 30 分鐘，靜市自動拉長到 1／2／3／6 小時，取最短夠 $100 成交嗰個窗口，窗口會喺標題標明）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；6 小時成交都少過 $100 先唔出比值。'+covNote+'</div></div>';
 const wallets=[...new Set([...top0,...top1].map(h=>h.proxy_wallet).filter(Boolean))];
 loadAvgPrices(wallets).then(()=>loadRestStats(m.cond,{0:all0,1:all1},mmWallets)).then(tp=>{
 if(CURRENT_COND!==m.cond)return;
@@ -757,13 +809,15 @@ const ratio=(totProf[0].profit-totProf[1].profit)/tot;
 el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((totProf[0].partial||totProf[1].partial)?"*":"");
 /* 比值正數 → 客隊（右卡）總潛在利潤旁綠色 ✓；負數 → 主隊（左卡）旁綠色 ✓；零 → 兩邊都無。 */
 setTick(0,ratio<0?" ✓":"");setTick(1,ratio>0?" ✓":"");});
-/* 散戶版（已濾走做市商）：同一條公式，只計散戶持倉者嘅總潛在利潤。卡上面嘅 ✓ 只跟上面全部持倉者嗰行，散戶行唔另外加 ✓。散戶錢包少過 5 個顯示「散戶樣本太少」；散戶兩邊利潤之和 ≤0 顯示「—」。 */
+/* 散戶版（已濾走做市商）：同一條公式，只計散戶持倉者嘅總潛在利潤。散戶行嘅綠色 ✓ 跟散戶版比值：負數 → 主隊（左卡）散戶總潛在利潤旁；正數 → 客隊（右卡）旁；零 → 兩邊都無。散戶錢包少過 5 個顯示「散戶樣本太少」；散戶兩邊利潤之和 ≤0 顯示「—」。 */
+const setTickRet=(oi,txt)=>{document.querySelectorAll("#marketDetail span.profittickret[data-oi='"+oi+"']").forEach(el=>{el.textContent=txt;});};
 document.querySelectorAll("#marketDetail span.profitdiffret").forEach(el=>{
 const tot=retProf[0].profit+retProf[1].profit;
-if(retN<5){el.textContent="散戶樣本太少";return;}
-if(!(tot>0)){el.textContent="—";return;}
+if(retN<5){el.textContent="散戶樣本太少";setTickRet(0,"");setTickRet(1,"");return;}
+if(!(tot>0)){el.textContent="—";setTickRet(0,"");setTickRet(1,"");return;}
 const ratio=(retProf[0].profit-retProf[1].profit)/tot;
-el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((retProf[0].partial||retProf[1].partial)?"*":"");});
+el.textContent=(ratio>=0?"+":"")+(ratio*100).toFixed(2)+"%"+((retProf[0].partial||retProf[1].partial)?"*":"");
+setTickRet(0,ratio<0?" ✓":"");setTickRet(1,ratio>0?" ✓":"");});
 return {all:totProf,ret:retProf};}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTradeModal();});
 /* ---------- 修正總潛在利潤（同場勝平負結果市場） ----------
@@ -819,7 +873,9 @@ async function loadAdjustedProfits(cond,group,cur){
 const setAdjFail=()=>{document.querySelectorAll("#marketDetail span.adjprof").forEach(el=>{el.textContent="未能計算";});};
 const setAdjFailRet=()=>{document.querySelectorAll("#marketDetail span.adjprofret").forEach(el=>{el.textContent="未能計算";});};
 const n=group.markets.length;
-const jobs=group.markets.map((mk,i)=>i===group.idx?null:fetchSideProfitsBoth(mk.cond).catch(e=>{console.error("fetchSideProfitsBoth failed",mk.cond,e);return null;}));
+/* 每個其他市場嘅 fetchSideProfitsBoth 設 30 秒上限：data-api 個別請求 hang 起上嚟無 timeout 會令成行永久「計算中…」（2026-12-01 13:14 browser 覆驗兩次載入都卡住）；超時就當攞唔到，顯示「未能計算」。 */
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error("side-profits timeout")),ms))]);
+const jobs=group.markets.map((mk,i)=>i===group.idx?null:withTimeout(fetchSideProfitsBoth(mk.cond),30000).catch(e=>{console.error("fetchSideProfitsBoth failed",mk.cond,e);return null;}));
 const res=await Promise.all(jobs);
 if(CURRENT_COND!==cond)return;
 const sides=new Array(n),retSides=new Array(n);
@@ -854,7 +910,6 @@ const fillAdjRet=(oi,html)=>{document.querySelectorAll("#marketDetail span.adjpr
 fillAdjRet(0,adjRowRet("散戶修正總潛在利潤（"+esc(group.markets[group.idx].label)+"）",group.idx));
 fillAdjRet(1,others.length===1?adjRowRet("散戶修正總潛在利潤（"+esc(group.markets[others[0]].label)+"）",others[0]):'<div class="prow"><span class="pl">散戶修正總潛在利潤</span></div>'+others.map(i=>'<div class="prow sub"><span class="pl">'+esc(group.markets[i].label)+'</span><span class="pv">'+fmtAdj(i)+'</span></div>').join(""));}
 else setAdjFailRet();}
-refreshTraderEditor();
 /* ---------- oddspedia ---------- */
 (function(){
 "use strict";
@@ -871,11 +926,11 @@ let oddsTimer = null, listTimer = null;
 let cur = { matchKey:null, inplay:1, groups:[], gi:0, pi:0, title:'', internalId:null, groupCache:{}, movCache:{} };
 
 // 唔加 X-Requested-With，避免 CORS preflight（API 冇 allow 呢個 header）
+const wait = ms => new Promise(res => setTimeout(res, ms));
 async function api2(path, params, tries) {
   params = Object.assign({language:'en'}, params || {});
   const q = new URLSearchParams(params).toString();
   tries = tries || 0;
-  const wait = ms => new Promise(res => setTimeout(res, ms));
   let r;
   try {
     r = await fetch(API + path + '?' + q, {headers:{'Accept':'application/json'}});
@@ -904,6 +959,34 @@ function fmtHKT(s){
 function fmtHKTts(ts){ const d = new Date(ts); return pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
 function sportName(slug){ return (SPORT_EMOJI[slug]||'🏅')+' '+(SPORT_ZH[slug]||slug); }
 
+/* ---------- 賽事名錄：getMatchList 只返 league_id／category_id，名要另外問 getLeagues ---------- */
+let LEAGUE_DIR=null; /* Map league_id -> {league, category} */
+function isFriendlyLeague(name){ return /friendl/i.test(name||''); }
+async function getLeagueDir(){
+  if(LEAGUE_DIR) return LEAGUE_DIR;
+  try{
+    const raw=localStorage.getItem('op-leagues-v1');
+    if(raw){ const c=JSON.parse(raw); if(c&&Date.now()-c.t<24*3600*1000&&c.map){ LEAGUE_DIR=new Map(Object.entries(c.map).map(([k,v])=>[+k,v])); return LEAGUE_DIR; } }
+  }catch(e){}
+  const j=await api2('getLeagues',{geoCode:'US'});
+  const map=new Map();
+  for(const l of (j.data||[])){ map.set(+l.id,{league:l.league_name||'',category:l.category_name||''}); }
+  LEAGUE_DIR=map;
+  try{ localStorage.setItem('op-leagues-v1',JSON.stringify({t:Date.now(),map:Object.fromEntries(map)})); }catch(e){}
+  return map;
+}
+function resolveComp(m,dir){
+  if(!dir) return;
+  const e=dir.get(+m.league_id);
+  if(e){ if(!m.league_name) m.league_name=e.league; if(!m.category_name) m.category_name=e.category; }
+}
+/* 賽事標示：國家（category，World 唔顯示）＋友誼賽 badge（league 名含 Friendly） */
+function compLabel(m){
+  const friendly=isFriendlyLeague(m.league_name);
+  const cat=(m.category_name&&m.category_name!=='World')?m.category_name:'';
+  return {cat:cat, friendly:friendly};
+}
+
 async function loadList(){
   const box = document.getElementById('op-matchList');
   const meta = document.getElementById('op-listMeta');
@@ -920,8 +1003,12 @@ async function loadList(){
       params.startDate = isoZ(now);
       params.endDate = isoZ(new Date(now.getTime() + 48*3600*1000));
     }
-    const j = await api2('getMatchList', params);
+    const [j, dir] = await Promise.all([
+      api2('getMatchList', params),
+      Promise.race([getLeagueDir().catch(()=>null), wait(6000).then(()=>null)])
+    ]);
     let ml = (j.data && j.data.matchList) || [];
+    ml.forEach(m=>resolveComp(m,dir));
     if (sportFilter) ml = ml.filter(m => m.sport_slug === sportFilter);
     // prematch 按時間排序
     ml.sort((a,b) => mode==='live' ? 0 : (parseMD(a.md) - parseMD(b.md)));
@@ -930,14 +1017,16 @@ async function loadList(){
     if (!ml.length) { box.innerHTML = '<div class="empty">暫時冇比賽</div>'; }
     else box.innerHTML = ml.map((m,i) => {
       const live = mode==='live';
-      const score = live ? `<span class="m-score">${m.hscore} - ${m.ascore}</span>` : '';
+      const score = (live && m.hscore!=null && m.ascore!=null) ? `<span class="m-score">${m.hscore} - ${m.ascore}</span>` : '';
       const status = live
         ? `<span class="live-dot">● LIVE</span> ${m.inplay_status||''}`
         : fmtHKT(m.md);
+      const comp = compLabel(m);
+      const compTxt = comp.cat + (comp.cat&&comp.friendly?' ':'') + (comp.friendly?'<span class="badge friendly">友誼賽</span>':'');
       return `<div class="match" data-i="${i}">
         <div class="m-top"><span>${status}</span><span>${m.league_name||''}</span></div>
         <div class="m-teams">${m.ht} <span style="color:var(--dim)">vs</span> ${m.at}${score}</div>
-        <div class="m-league"><span class="badge">${sportName(m.sport_slug)}</span>${m.category_name||''}</div>
+        <div class="m-league"><span class="badge">${sportName(m.sport_slug)}</span>${compTxt}</div>
       </div>`;
     }).join('');
     // 用事件委託代替逐個綁定（更穩陣，re-render 都唔會甩）
@@ -974,11 +1063,17 @@ async function openOdds(i){
   try {
   const m = matches[i];
   if (!m) { console.error('openOdds: match not found at index', i); return; }
+  if(!m.league_name){ const dir=await getLeagueDir().catch(()=>null); resolveComp(m,dir); }
   cur = { matchKey: m.match_key, inplay: mode==='live'?1:0, groups:[], gi:0, pi:0, prematchGroups:[], showingPrematch:false, md: m.md,
           title: `${m.ht} vs ${m.at}`, internalId:null, groupCache:{}, movCache:{} };
   document.getElementById('op-oddsTitle').textContent = cur.title;
-  document.getElementById('op-oddsSub').textContent =
-    `${sportName(m.sport_slug)} · ${m.league_name||''} · ${mode==='live' ? ('LIVE '+(m.hscore)+' - '+(m.ascore)) : fmtHKT(m.md)+' 開賽'}`;
+  const comp = compLabel(m);
+  const subParts=[sportName(m.sport_slug)];
+  if(comp.cat) subParts.push(comp.cat);
+  if(m.league_name) subParts.push(m.league_name);
+  if(comp.friendly) subParts.push('友誼賽');
+  subParts.push(mode==='live' ? ('LIVE '+(m.hscore)+' - '+(m.ascore)) : fmtHKT(m.md)+' 開賽');
+  document.getElementById('op-oddsSub').textContent = subParts.join(' · ');
   document.getElementById('op-oddsPanel').classList.add('open');
   // 確保面板喺可視範圍內（尤其手機單欄 layout）
   setTimeout(() => {
@@ -1617,7 +1712,9 @@ document.getElementById('op-btnOddsRefresh').onclick = () => {
 loadList();
 listTimer = setInterval(loadList, 60000);
 
-})();</script>
+})();
+loadSports();
+</script>
 <div id="tradeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto" onclick="if(event.target===this)closeTradeModal()">
 <div style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:780px;width:100%;position:relative">
 <button class="ghost" style="position:absolute;top:12px;right:12px" onclick="closeTradeModal()">關閉</button>
