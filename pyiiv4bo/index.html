@@ -901,10 +901,10 @@ allAlerts.sort((a,b)=>(b.ts||0)-(a.ts||0));
 saveStoredAlerts(m.cond,allAlerts);
 const updTime=new Date().toLocaleString("zh-HK",{hour12:false});
 const covNote=(all0.length>=1000||all1.length>=1000)?"統計範圍：每邊最多 1000 名持倉者（holders API 上限），超過 1000 名嗰邊只計頭 1000 名。":"統計範圍："+esc(oc0)+" "+all0.length+" 名、"+esc(oc1)+" "+all1.length+" 名持倉者全部覆蓋（holders API 每邊每次最多返 1000 名）。";
-/* 買賣壓力：按 15 分鐘（香港時間）分 Yes／No 兩邊畫買入 $（綠柱向上）同賣出 $（紅柱向下），由今次讀到嘅成交計；
-   數值係淨買入 $（買入 $ − 賣出 $）。每邊獨立計：淨賣出（賣出 $ > 買入 $）且賣出 $ ≥ $12.50 嘅時段標為「異常賣出」（每小時 $50 按比例縮到 15 分鐘）。
+/* 買賣壓力：按 5 分鐘（香港時間）分 Yes／No 兩邊畫買入 $（綠柱向上）同賣出 $（紅柱向下），由今次讀到嘅成交計；
+   數值係淨買入 $（買入 $ − 賣出 $）。每邊獨立計：淨賣出（賣出 $ > 買入 $）且賣出 $ ≥ $4.17 嘅時段標為「異常賣出」（每小時 $50 按比例縮到 5 分鐘）。
    注意 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，有參考價值嘅係相對變化同異常賣出嘅時段。 */
-const ABN_SELL_MIN=12.5;
+const ABN_SELL_MIN=4.17;
 const pressureMap={};
 for(const t of trades){
   if(!t)continue;
@@ -915,7 +915,7 @@ for(const t of trades){
   try{
     const dp=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",hour12:false}).formatToParts(new Date(pts*1000));
     const oo={}; dp.forEach(pp=>{oo[pp.type]=pp.value;});
-    const q=Math.floor((+oo.minute||0)/15)*15;
+    const q=Math.floor((+oo.minute||0)/5)*5;
     hkSlot=oo.year+"-"+oo.month+"-"+oo.day+" "+oo.hour+":"+String(q).padStart(2,"0");
   }catch(e){continue;}
   const pr=pressureMap[hkSlot]=pressureMap[hkSlot]||{key:hkSlot,buy0:0,sell0:0,buy1:0,sell1:0,n:0};
@@ -928,19 +928,19 @@ const pressureKeys=Object.keys(pressureMap).sort();
 const fmtNetK=v=>{const a=Math.abs(v);const sg=v>=0?"+":"−";return sg+"$"+(a>=1000?(a/1000).toFixed(1)+"k":Math.round(a));};
 let pressureHtml="";
 if(!pressureKeys.length){
-  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 15 分鐘淨買入 $）</h3><div class="note">暫無成交紀錄（掃描最近最多 5,000 筆成交）。</div>';
+  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 5 分鐘淨買入 $）</h3><div class="note">暫無成交紀錄（掃描最近最多 5,000 筆成交）。</div>';
 }else{
-  /* 顯示最近 24 小時（96 柱）：生成連續 15 分鐘時段，冇成交嘅時段補零。唔可以直接取最近 96 個有成交嘅時段——
-     有啲時段冇成交，嗰樣會將 96 柱拉長到超過 24 小時。開始點唔早過今次讀到嘅最舊成交，避免為未讀到嘅時段畫假零柱。 */
+  /* 顯示最近 4 小時（48 柱）：生成連續 5 分鐘時段，冇成交嘅時段補零。唔可以直接取最近 48 個有成交嘅時段——
+     有啲時段冇成交，嗰樣會將 48 柱拉長到超過 4 小時。開始點唔早過今次讀到嘅最舊成交，避免為未讀到嘅時段畫假零柱。 */
   const fmtSlotKey=ts=>{
     const dp=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",hour12:false}).formatToParts(new Date(ts*1000));
     const oo={}; dp.forEach(pp=>{oo[pp.type]=pp.value;});
-    const q=Math.floor((+oo.minute||0)/15)*15;
+    const q=Math.floor((+oo.minute||0)/5)*5;
     return oo.year+"-"+oo.month+"-"+oo.day+" "+oo.hour+":"+String(q).padStart(2,"0");
   };
-  const nowSlotTs=Math.floor(Date.now()/1000/900)*900;
+  const nowSlotTs=Math.floor(Date.now()/1000/300)*300;
   const genKeys=[];
-  for(let i=95;i>=0;i--)genKeys.push(fmtSlotKey(nowSlotTs-i*900));
+  for(let i=47;i>=0;i--)genKeys.push(fmtSlotKey(nowSlotTs-i*300));
   const showKeys=genKeys.filter(k=>k>=pressureKeys[0]);
   const netOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.buy0-r.sell0:r.buy1-r.sell1;};
   const sellOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.sell0:r.sell1;};
@@ -953,15 +953,14 @@ if(!pressureKeys.length){
     const buy=buyOf(k,oi);
     const sell=sellOf(k,oi);
     const abnormal=(net<0&&sell>=ABN_SELL_MIN);
-    /* 同一柱同時顯示買入（綠，向上）同賣出（紅，向下），唔係淨值一支柱：15 分鐘內有買又有賣，兩種柱都會出。 */
+    /* 同一柱同時顯示買入（綠，向上）同賣出（紅，向下），唔係淨值一支柱：5 分鐘內有買又有賣，兩種柱都會出。 */
     const hBuy=Math.max(buy===0?0:3,Math.round(buy/maxAbs*64));
     const hSell=Math.max(sell===0?0:3,Math.round(sell/maxAbs*64));
     const barColor=net>=0?"var(--up)":"#f85149";
     const upBar=buy>0?'<div class="pbar" style="height:'+hBuy+'px;background:var(--up)"></div>':"";
     const dnBar=sell>0?'<div class="pbar-neg" style="height:'+hSell+'px;background:#f85149"></div>':"";
     /* 柱闊 12px，標籤只可以喺整點嗰柱出現：數值（連 ⚠️）同鐘頭標籤都只喺整點顯示；午夜嗰柱顯示日期「M/D」做分界，
-       其餘整點顯示「HH:MM」。完整「M/D HH:MM」太闊（66px），放喺隔籬短標籤 4 柱（56px）之外會掂埋，所以唔用。
-       非整點柱唔顯示任何標籤；⚠️ 唔放喺鐘頭行（會撞到隔籬鐘頭標籤），只跟住數值出現。 */
+       其餘整點顯示「HH:MM」。非整點柱唔顯示任何標籤；⚠️ 唔放喺鐘頭行（會撞到隔籬鐘頭標籤），只跟住數值出現。 */
     const isHour=k.slice(14)==="00";
     const hourNum=+k.slice(11,13);
     const valHtml=isHour?fmtNetK(net)+(abnormal?" ⚠️":""):"&nbsp;";
@@ -974,12 +973,12 @@ if(!pressureKeys.length){
   }).join("");
   const abn0=showKeys.filter(k=>netOf(k,0)<0&&sellOf(k,0)>=ABN_SELL_MIN).length;
   const abn1=showKeys.filter(k=>netOf(k,1)<0&&sellOf(k,1)>=ABN_SELL_MIN).length;
-  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 15 分鐘淨買入 $）</h3>'
+  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 5 分鐘淨買入 $）</h3>'
     +'<div style="font-size:13px;font-weight:700;margin:10px 0 2px">'+esc(oc0)+'</div>'
     +'<div class="pchart">'+renderBars(0)+'</div>'
     +'<div style="font-size:13px;font-weight:700;margin:10px 0 2px">'+esc(oc1)+'</div>'
     +'<div class="pchart">'+renderBars(1)+'</div>'
-    +'<div class="note">每柱為 15 分鐘（香港時間）：綠柱 = 買入 $（向上），紅柱 = 賣出 $（向下），有買又有賣兩種柱都會出；數值係淨買入 $ = 買入 $ − 賣出 $；兩圖共用同一比例，柱高可以直接比較；顯示 '+showKeys[0].slice(5)+' 至 '+showKeys[showKeys.length-1].slice(5)+'（共 '+showKeys.length+' 柱，24 小時內；冇成交嘅時段顯示為零）。數值每小時顯示一次，異常賣出柱有 ⚠️。⚠️ 異常賣出：該 15 分鐘該邊淨賣出且賣出 $ ≥ $12.50；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段（⚠️ 只標示整點嗰啲）。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
+    +'<div class="note">每柱為 5 分鐘（香港時間）：綠柱 = 買入 $（向上），紅柱 = 賣出 $（向下），有買又有賣兩種柱都會出；數值係淨買入 $ = 買入 $ − 賣出 $；兩圖共用同一比例，柱高可以直接比較；顯示 '+showKeys[0].slice(5)+' 至 '+showKeys[showKeys.length-1].slice(5)+'（共 '+showKeys.length+' 柱，4 小時內；冇成交嘅時段顯示為零）。數值每小時顯示一次，異常賣出柱有 ⚠️。⚠️ 異常賣出：該 5 分鐘該邊淨賣出且賣出 $ ≥ $4.17；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段（⚠️ 只標示整點嗰啲）。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
 }
 box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +(((m.live||evLive)&&evScore)?'<div style="font-size:18px;color:#f85149;font-weight:700;margin:2px 0 8px">🔴 即場比數：'+esc(evScore)+'</div>':'')
