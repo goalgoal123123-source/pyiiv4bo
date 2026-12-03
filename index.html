@@ -59,7 +59,7 @@ tr:hover td{background:#1a2130}
 .metricbox .prow .pl{font-size:14px;font-weight:700}
 .pchart{display:flex;gap:2px;align-items:stretch;margin:10px 0 2px;overflow-x:auto;padding:0 16px}
 .pcol{flex:1 0 12px;display:flex;flex-direction:column;align-items:center;min-width:12px}
-.pcol .pval{font-size:11px;font-weight:700;white-space:nowrap;line-height:1.3}
+.pcol .pval{font-size:10px;font-weight:700;white-space:nowrap;line-height:1.3}
 .pcol .pup{height:64px;display:flex;align-items:flex-end;justify-content:center;width:100%}
 .pcol .pbar{width:62%;min-height:3px;border-radius:3px 3px 0 0}
 .pcol .pbase{height:2px;background:var(--line);width:100%}
@@ -930,11 +930,20 @@ let pressureHtml="";
 if(!pressureKeys.length){
   pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 15 分鐘淨買入 $）</h3><div class="note">暫無成交紀錄（掃描最近最多 5,000 筆成交）。</div>';
 }else{
-  /* 只顯示最近 24 小時（96 柱，每 15 分鐘一柱）：高成交量市場讀到嘅 5,000 筆成交可以橫跨幾日，全部畫出嚟會擠到睇唔到；
-     配合橫向捲動（.pchart overflow-x）同每柱 12px，標籤疏到唔會重疊。 */
-  const showKeys=pressureKeys.slice(-96);
-  const netOf=(k,oi)=>{const r=pressureMap[k];return oi===0?r.buy0-r.sell0:r.buy1-r.sell1;};
-  const sellOf=(k,oi)=>{const r=pressureMap[k];return oi===0?r.sell0:r.sell1;};
+  /* 顯示最近 24 小時（96 柱）：生成連續 15 分鐘時段，冇成交嘅時段補零。唔可以直接取最近 96 個有成交嘅時段——
+     有啲時段冇成交，嗰樣會將 96 柱拉長到超過 24 小時。開始點唔早過今次讀到嘅最舊成交，避免為未讀到嘅時段畫假零柱。 */
+  const fmtSlotKey=ts=>{
+    const dp=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",hour12:false}).formatToParts(new Date(ts*1000));
+    const oo={}; dp.forEach(pp=>{oo[pp.type]=pp.value;});
+    const q=Math.floor((+oo.minute||0)/15)*15;
+    return oo.year+"-"+oo.month+"-"+oo.day+" "+oo.hour+":"+String(q).padStart(2,"0");
+  };
+  const nowSlotTs=Math.floor(Date.now()/1000/900)*900;
+  const genKeys=[];
+  for(let i=95;i>=0;i--)genKeys.push(fmtSlotKey(nowSlotTs-i*900));
+  const showKeys=genKeys.filter(k=>k>=pressureKeys[0]);
+  const netOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.buy0-r.sell0:r.buy1-r.sell1;};
+  const sellOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.sell0:r.sell1;};
   /* 兩邊共用同一比例（maxAbs），Yes 柱同 No 柱嘅高度可以直接比較。 */
   const maxAbs=Math.max.apply(null,showKeys.map(k=>Math.max(Math.abs(netOf(k,0)),Math.abs(netOf(k,1)))).concat([1]));
   const renderBars=oi=>showKeys.map((k,ki)=>{
@@ -945,18 +954,16 @@ if(!pressureKeys.length){
     const barColor=net>=0?"var(--up)":"#f85149";
     const upBar=net>0?'<div class="pbar" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
     const dnBar=net<0?'<div class="pbar-neg" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
-    /* 柱闊 12px，標籤唔可以每柱都顯示：按鐘錨定，唔按索引——數值同短鐘頭「HH:MM」只喺整點嗰柱顯示（每小時）；
-       完整「M/D HH:MM」只喺 4 的倍數嗰個鐘（00／04／08／12／16／20）顯示；異常賣出柱喺鐘頭位顯示 ⚠️。其餘留空，唔會疊埋。 */
+    /* 柱闊 12px，標籤只可以喺整點嗰柱出現：數值（連 ⚠️）同鐘頭標籤都只喺整點顯示；午夜嗰柱顯示日期「M/D」做分界，
+       其餘整點顯示「HH:MM」。完整「M/D HH:MM」太闊（66px），放喺隔籬短標籤 4 柱（56px）之外會掂埋，所以唔用。
+       非整點柱唔顯示任何標籤；⚠️ 唔放喺鐘頭行（會撞到隔籬鐘頭標籤），只跟住數值出現。 */
     const isHour=k.slice(14)==="00";
-    const isFull=isHour&&(+k.slice(11,13)%4===0);
-    const valHtml=isHour?fmtNetK(net):"&nbsp;";
-    const hourFull=k.slice(5);
-    const hourShort=k.slice(11);
+    const hourNum=+k.slice(11,13);
+    const valHtml=isHour?fmtNetK(net)+(abnormal?" ⚠️":""):"&nbsp;";
     let hourHtml;
-    if(isFull)hourHtml='<div class="phour'+(abnormal?" warn":"")+'">'+hourFull+(abnormal?" ⚠️":"")+'</div>';
-    else if(isHour)hourHtml='<div class="phour'+(abnormal?" warn":"")+'">'+hourShort+(abnormal?" ⚠️":"")+'</div>';
-    else if(abnormal)hourHtml='<div class="phour warn">⚠️</div>';
-    else hourHtml='<div class="phour">&nbsp;</div>';
+    if(!isHour)hourHtml='<div class="phour">&nbsp;</div>';
+    else if(hourNum===0)hourHtml='<div class="phour">'+k.slice(5,10)+'</div>';
+    else hourHtml='<div class="phour">'+k.slice(11)+'</div>';
     const tip=esc(k+" "+(oi===0?oc0:oc1)+" 淨買入 "+fmtNetK(net)+(abnormal?" ⚠️ 異常賣出":""));
     return '<div class="pcol" title="'+tip+'"><div class="pval" style="color:'+barColor+'">'+valHtml+'</div><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div>'+hourHtml+'</div>';
   }).join("");
@@ -967,7 +974,7 @@ if(!pressureKeys.length){
     +'<div class="pchart">'+renderBars(0)+'</div>'
     +'<div style="font-size:13px;font-weight:700;margin:10px 0 2px">'+esc(oc1)+'</div>'
     +'<div class="pchart">'+renderBars(1)+'</div>'
-    +'<div class="note">每柱為 15 分鐘（香港時間）該邊嘅淨買入 $ = 買入 $ − 賣出 $；綠柱 = 淨買入（資金湧入），紅柱 = 淨賣出（資金流出）；兩圖共用同一比例，柱高可以直接比較；只顯示最近 24 小時（96 柱）'+(pressureKeys.length>96?'（共 '+pressureKeys.length+' 個 15 分鐘時段有成交）':'')+'。數值每小時顯示一次（每第 4 柱），將滑鼠停喺柱上可睇該柱數值。⚠️ 異常賣出：該 15 分鐘該邊淨賣出且賣出 $ ≥ $12.50；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
+    +'<div class="note">每柱為 15 分鐘（香港時間）該邊嘅淨買入 $ = 買入 $ − 賣出 $；綠柱 = 淨買入（資金湧入），紅柱 = 淨賣出（資金流出）；兩圖共用同一比例，柱高可以直接比較；顯示 '+showKeys[0].slice(5)+' 至 '+showKeys[showKeys.length-1].slice(5)+'（共 '+showKeys.length+' 柱，24 小時內；冇成交嘅時段顯示為零）。數值每小時顯示一次，異常賣出柱有 ⚠️。⚠️ 異常賣出：該 15 分鐘該邊淨賣出且賣出 $ ≥ $12.50；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段（⚠️ 只標示整點嗰啲）。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
 }
 box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +(((m.live||evLive)&&evScore)?'<div style="font-size:18px;color:#f85149;font-weight:700;margin:2px 0 8px">🔴 即場比數：'+esc(evScore)+'</div>':'')
