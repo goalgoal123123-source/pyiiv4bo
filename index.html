@@ -159,6 +159,10 @@ const SPORTS_LIST=[
   ["boxing","🥊 拳擊",120,2],
   ["volleyball","🏐 排球",150,2],
   ["esports","🎮 電競",180,3],
+  ["chess","♟️ 國際象棋",300,2],
+  ["f1","🏎️ 賽車",180,2],
+  ["darts","🎯 飛鏢",180,2],
+  ["handball","🤾 手球",120,2],
 ];
 const SPORTS_DAYS=7;
 let SPORTS_DATA=[];
@@ -437,7 +441,7 @@ async function loadSports(manual){
       if(slug==="esports"){
         if(title.indexOf(" vs ")<0&&title.indexOf(" vs. ")<0)continue;
       }else if(title.indexOf(" - ")>=0)continue;
-      if(!e.sport)continue;
+      if(!e.sport&&slug!=="chess"&&slug!=="f1")continue;
       const t=spKickoff(e);
       if(t==null||t<winStart||t>winEnd)continue;
       const mkts=(e.markets||[]).filter(function(m){return m&&m.active&&!m.closed&&m.conditionId;});
@@ -460,7 +464,7 @@ async function loadSports(manual){
       });
     }
     items.sort(function(a,b){const la=a.live?1:0,lb=b.live?1:0;if(la!==lb)return lb-la;if(la)return (b.vol||0)-(a.vol||0);return a.startTime-b.startTime;});
-    if(items.length)groups.push({slug:slug,label:label,items:items});
+    groups.push({slug:slug,label:label,items:items});
   }
   SPORTS_DATA=groups;
   for(const g of groups){if(!(g.slug in SPORTS_COLLAPSED))SPORTS_COLLAPSED[g.slug]=true;}
