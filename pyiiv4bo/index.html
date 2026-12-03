@@ -57,6 +57,16 @@ tr:hover td{background:#1a2130}
 .spreadnote{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.6}
 .metricbox{margin-top:12px}
 .metricbox .prow .pl{font-size:14px;font-weight:700}
+.pchart{display:flex;gap:4px;align-items:stretch;margin:10px 0 2px}
+.pcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pcol .pval{font-size:11px;font-weight:700;white-space:nowrap;line-height:1.3}
+.pcol .pup{height:64px;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.pcol .pbar{width:62%;min-height:3px;border-radius:3px 3px 0 0}
+.pcol .pbase{height:2px;background:var(--line);width:100%}
+.pcol .pdn{height:64px;display:flex;align-items:flex-start;justify-content:center;width:100%}
+.pcol .pbar-neg{width:62%;min-height:3px;border-radius:0 0 3px 3px}
+.pcol .phour{font-size:11px;color:var(--mut);white-space:nowrap;margin-top:2px}
+.pcol .phour.warn{color:#f85149;font-weight:700}
 .metricdetail{font-size:12px;color:var(--mut);line-height:1.6;margin-top:2px}
 .num{font-variant-numeric:tabular-nums}
 .collapse{margin-bottom:12px}
@@ -793,6 +803,38 @@ else if(pref>0.2)prefLabel="莊家輕度偏好主隊贏";
 else if(pref>=-0.2)prefLabel="莊家無單邊啟示";
 else if(pref>=-0.5)prefLabel="莊家輕度偏好客隊贏";
 else prefLabel="莊家極度偏好客隊贏";}
+/* ===== 買賣壓力（按鐘頭）：買入 $ vs 賣出 $，睇資金湧入定流出 =====
+   用已讀成交（trades），按鐘頭分組（最近 6 小時），計每小時買入 $、賣出 $、淨買入 $、買入佔比。
+   注意：trades API 返唔齊（尤其賣出漏得多），買入佔比偏高係已知現象；睇相對變化（邊個鐘頭突然多賣出）比睇絕對比例有用。 */
+const PRESS_HOURS=6;
+const pressB={};
+for(const t of trades){if(!t)continue;const ts=+t.timestamp||0;if(!ts)continue;
+const ageH=(Date.now()/1000-ts)/3600;if(ageH<0||ageH>=PRESS_HOURS)continue;
+const hk=Math.floor(ageH);const b=pressB[hk]=pressB[hk]||{buy:0,sell:0,n:0};
+const usd=(+t.size||0)*(+t.price||0);if(!usd)continue;
+if(t.side==="BUY")b.buy+=usd;else b.sell+=usd;b.n++;}
+let pressureRows="";
+for(let hk=0;hk<PRESS_HOURS;hk++){const b=pressB[hk];
+const label=hk===0?"最近 1 小時":hk+"–"+(hk+1)+" 小時前";
+if(!b){pressureRows+="<tr><td>"+label+"</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td></tr>";continue;}
+const tot=b.buy+b.sell,net=b.buy-b.sell,ratio=tot>0?b.buy/tot*100:0;
+pressureRows+="<tr><td>"+label+"（"+b.n+" 筆）</td><td class='num'>"+fmtUSD(b.buy)+"</td><td class='num'>"+fmtUSD(b.sell)+"</td><td class='num "+(net>=0?"up":"down")+"'><b>"+(net>=0?"+":"")+fmtUSD(net)+"</b></td><td class='num'>"+ratio.toFixed(0)+"%</td></tr>";}
+/* ===== 做市商倉位變化追蹤：對比上次開呢個市場嗰陣嘅 MM 持倉（localStorage） =====
+   每次開市場詳情，記低而家嘅 MM 總持倉（主隊／客隊股數＋錢包數＋時間）；下次再開，對比上次嗰個快照，顯示變化。
+   準確度靠 holders API snapshot（唔係靠成交推算），所以唔受 trades API 漏單影響。 */
+let mmChangeTxt="";
+try{
+const mmKey="pm_mm_snap_"+m.cond;
+let prev=null;try{prev=JSON.parse(localStorage.getItem(mmKey)||"null");}catch(e){prev=null;}
+const nowMs=Date.now();
+if(prev&&typeof prev.mm0==="number"&&typeof prev.mm1==="number"&&prev.t&&nowMs>prev.t){
+const d0=mmRem0-prev.mm0,d1=mmRem1-prev.mm1;
+const agoMin=Math.max(1,Math.round((nowMs-prev.t)/60000));
+const agoTxt=agoMin>=60?Math.floor(agoMin/60)+" 小時 "+(agoMin%60)+" 分鐘前":agoMin+" 分鐘前";
+mmChangeTxt="自上次 "+agoTxt+"：主隊 "+(d0>=0?"+":"")+fmtShares(d0)+" 股／客隊 "+(d1>=0?"+":"")+fmtShares(d1)+" 股";
+}else mmChangeTxt="首次記錄做市商倉位，下次再開會顯示變化";
+try{localStorage.setItem(mmKey,JSON.stringify({t:nowMs,mm0:mmRem0,mm1:mmRem1,n:mmWallets.size}));}catch(e){}
+}catch(e){mmChangeTxt="";}
 /* ===== Feature 2：真錢純度 = ΔOI／ΔVolume（自適應窗口：30 分鐘起，靜市逐級拉長到 6 小時）=====
    ΔVolume：窗口內成交 $ 總額（trades 已有）。
    ΔOI：優先用鏈上 logs 即時計（v7 已驗證）：開市場嗰陣問 Polygon 公開 RPC，攞過去
@@ -891,6 +933,49 @@ allAlerts.sort((a,b)=>(b.ts||0)-(a.ts||0));
 saveStoredAlerts(m.cond,allAlerts);
 const updTime=new Date().toLocaleString("zh-HK",{hour12:false});
 const covNote=(all0.length>=1000||all1.length>=1000)?"統計範圍：每邊最多 1000 名持倉者（holders API 上限），超過 1000 名嗰邊只計頭 1000 名。":"統計範圍："+esc(oc0)+" "+all0.length+" 名、"+esc(oc1)+" "+all1.length+" 名持倉者全部覆蓋（holders API 每邊每次最多返 1000 名）。";
+/* 買賣壓力：按鐘頭（香港時間）分組嘅淨買入 $（買入 $ − 賣出 $），由今次讀到嘅成交計；
+   淨賣出（賣出 $ > 買入 $）且賣出 $ ≥ $50 嘅鐘頭標為「異常賣出」。注意 trades API 返唔齊，
+   尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，有參考價值嘅係相對變化同異常賣出嘅鐘頭。 */
+const pressureMap={};
+for(const t of trades){
+  if(!t)continue;
+  const pts=+t.timestamp||0; if(!pts)continue;
+  const psz=+t.size||0, ppx=+t.price||0; if(!(psz>0)||!(ppx>0))continue;
+  const pusd=psz*ppx;
+  let hkHour="";
+  try{
+    const dp=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23",hour12:false}).formatToParts(new Date(pts*1000));
+    const oo={}; dp.forEach(pp=>{oo[pp.type]=pp.value;});
+    hkHour=oo.year+"-"+oo.month+"-"+oo.day+" "+oo.hour+":00";
+  }catch(e){continue;}
+  const pr=pressureMap[hkHour]=pressureMap[hkHour]||{key:hkHour,buy:0,sell:0,n:0};
+  if(t.side==="BUY")pr.buy+=pusd; else if(t.side==="SELL")pr.sell+=pusd;
+  pr.n++;
+}
+const pressureKeys=Object.keys(pressureMap).sort();
+const fmtNetK=v=>{const a=Math.abs(v);const sg=v>=0?"+":"−";return sg+"$"+(a>=1000?(a/1000).toFixed(1)+"k":Math.round(a));};
+let pressureHtml="";
+if(!pressureKeys.length){
+  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按鐘頭淨買入 $）</h3><div class="note">暫無成交紀錄（掃描最近最多 5,000 筆成交，約 6 小時內）。</div>';
+}else{
+  const maxAbs=Math.max.apply(null,pressureKeys.map(k=>Math.abs(pressureMap[k].buy-pressureMap[k].sell)).concat([1]));
+  const sameDay=pressureKeys.every(k=>k.slice(0,10)===pressureKeys[0].slice(0,10));
+  const abnCount=pressureKeys.filter(k=>{const r=pressureMap[k];return (r.buy-r.sell)<0&&r.sell>=50;}).length;
+  const cols=pressureKeys.map(k=>{
+    const r=pressureMap[k];
+    const net=r.buy-r.sell;
+    const abnormal=(net<0&&r.sell>=50);
+    const hgt=Math.max(net===0?0:3,Math.round(Math.abs(net)/maxAbs*64));
+    const hourLabel=sameDay?k.slice(11):k.slice(5);
+    const barColor=net>=0?"var(--up)":"#f85149";
+    const upBar=net>0?'<div class="pbar" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
+    const dnBar=net<0?'<div class="pbar-neg" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
+    return '<div class="pcol"><div class="pval" style="color:'+barColor+'">'+fmtNetK(net)+(abnormal?" ⚠️":"")+'</div><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div><div class="phour'+(abnormal?" warn":"")+'">'+hourLabel+(abnormal?" ⚠️":"")+'</div></div>';
+  }).join("");
+  pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按鐘頭淨買入 $）</h3>'
+    +'<div class="pchart">'+cols+'</div>'
+    +'<div class="note">每柱為一個鐘頭（香港時間）嘅淨買入 $ = 買入 $ − 賣出 $；綠柱 = 淨買入（資金湧入），紅柱 = 淨賣出（資金流出）。⚠️ 異常賣出：該鐘頭淨賣出且賣出 $ ≥ $50'+(abnCount?'；今次共 '+abnCount+' 個異常賣出鐘頭':'；今次無異常賣出鐘頭')+'。數據來自今次讀到嘅成交（最多 5,000 筆，約 6 小時內）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
+}
 box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +(((m.live||evLive)&&evScore)?'<div style="font-size:18px;color:#f85149;font-weight:700;margin:2px 0 8px">🔴 即場比數：'+esc(evScore)+'</div>':'')
 +'<div class="bar"><button class="ghost" onclick="closeMarket()" style="margin-right:8px">✕ 關閉</button><button class="ghost" onclick="refreshMarket()">更新市場數據</button><span class="status">撳按鈕重新讀取持倉者及成交數據</span><span class="status">數據更新時間：'+updTime+'</span></div>'
@@ -899,11 +984,15 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div class="grid2"><div class="card"><div class="k">全市場 '+esc(oc0)+' 總 shares（'+(all0.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot0)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc0)+' 勝出，派彩總額 '+fmtUSD(tot0)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="0">計算中…</span><span class="profittick" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv"><span class="totprofitret" data-oi="0">計算中…</span><span class="profittickret" data-oi="0" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><span class="adjprof" data-oi="0">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="0">'+(resGroup?"計算中…":"")+'</span></div></div>'
 +'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="1">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv"><span class="totprofitret" data-oi="1">計算中…</span><span class="profittickret" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
 +'<div class="spreadbox"><div class="prow"><span class="pl">利潤差（全部持倉者）</span><span class="pv"><span class="profitdiff">計算中…</span></span></div><div class="prow"><span class="pl">利潤差（散戶版，已濾走做市商）</span><span class="pv"><span class="profitdiffret">計算中…</span></span></div></div>'
-+'<div class="metricbox"><div class="prow"><span class="pl" style="color:#60a5fa">散戶單邊偏好度（已濾做市商）</span><span class="pv" style="color:#60a5fa">'+prefTxt+(prefLabel?' <span style="font-size:13px;font-weight:400">'+prefLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包（雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個），剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股</div></div>'
++'<div class="metricbox"><div class="prow"><span class="pl" style="color:#60a5fa">散戶單邊偏好度（已濾做市商）</span><span class="pv" style="color:#60a5fa">'+prefTxt+(prefLabel?' <span style="font-size:13px;font-weight:400">'+prefLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包（雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個），剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股'+(mmChangeTxt?'；做市商倉位變化：'+mmChangeTxt:'')+'</div></div>'
 +'<div class="metricbox"><div class="prow"><span class="pl" style="color:var(--txt)">真錢純度 ΔOI／ΔVolume（'+purityWinLabel+'）</span><span class="pv" style="color:var(--txt)">'+purityTxt+(purityLabel?' <span style="font-size:13px;font-weight:400">'+purityLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'ΔOI '+(dOiSh==null?"—":(dOiSh>=0?"+":"")+fmtShares(dOiSh)+" 股（≈ "+(dOiUsd==null?"—":fmtUSD(dOiUsd))+"）")+' · ΔVolume（'+purityWinLabel+'）'+fmtUSD(dVolWin)+' · 官方 OI（priced gross）'+(oiVal==null?"—":fmtUSD(oiVal))+(oiSrc?' · ΔOI 來源：'+oiSrc:'')+(baseSnap&&chainOi==null?' · 基線 '+new Date(baseSnap.t).toLocaleString("zh-HK",{hour12:false}):"")+(purityNote?' · '+purityNote:"")+(pxChgTxt?' · '+pxChgTxt:"")+'</div></div>'
++'<h3 style="margin:14px 0 8px">💰 買賣壓力（按鐘頭）</h3>'
++'<div style="overflow-x:auto"><table class="win-table"><tr><th>時段</th><th>買入 $</th><th>賣出 $</th><th>淨買入 $</th><th>買入佔比</th></tr>'+pressureRows+'</table></div>'
++'<div class="note">買入／賣出以成交紀錄嘅 taker 方向計（買入 = 主動食賣盤，賣出 = 主動食買盤）；淨買入正數代表資金湧入，負數代表資金流出。注意：官方 trades API 返唔齊（尤其賣出漏得多），買入佔比偏高係已知現象；睇相對變化（邊個鐘頭突然多賣出）比睇絕對比例有用。</div>'
 +'<h3 style="margin:14px 0 8px">🚨 大額交易警示 <span class="status">門檻 '+fmtShares(ALERT_MIN_SHARES)+' shares · 累積 '+allAlerts.length+' 則</span> <button class="ghost" onclick="clearAlerts()">清除累積紀錄</button></h3>'
 +renderAlerts(allAlerts,oc0,oc1,holdMap)
 +'<div class="note">大額買入：單筆買入 ≥ 50,000 shares。大額賣出：單筆賣出 ≥ 50,000 shares。對家大額買入：單筆買入 ≥ 50,000 shares，而該交易者目前持有對家倉位（按最新持倉榜判斷）；符合對家條件嘅買入只會出「對家大額買入」一則，唔會重複。掃描最近最多 5,000 筆成交（約 6 小時內）；警示存喺呢部機嘅瀏覽器累積保留，撳「清除累積紀錄」可刪除。注意：官方 trades API 返唔齊舊成交，個別大額交易可能漏報；超過 6 小時前嘅大額交易亦唔會被掃到。</div>'
++pressureHtml
 +'<h3 style="margin:14px 0 8px">各時段淨買賣 shares（買入 − 賣出）</h3>'
 +'<div style="overflow-x:auto"><table class="win-table"><tr><th>時段</th><th>'+esc(oc0)+'</th><th>'+esc(oc1)+'</th></tr>'+wrows+'</table></div>'
 +'<div class="note">時段變化以全市場成交紀錄嘅買入減賣出計算；split／merge／贖回等操作未必反映在內。</div>'
