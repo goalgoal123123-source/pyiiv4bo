@@ -936,7 +936,7 @@ if(!pressureKeys.length){
   /* 兩邊共用同一比例（maxAbs），Yes 柱同 No 柱嘅高度可以直接比較。 */
   const maxAbs=Math.max.apply(null,showKeys.map(k=>Math.max(Math.abs(netOf(k,0)),Math.abs(netOf(k,1)))).concat([1]));
   const sameDay=showKeys.every(k=>k.slice(0,10)===showKeys[0].slice(0,10));
-  const renderBars=oi=>showKeys.map(k=>{
+  const renderBars=oi=>showKeys.map((k,ki)=>{
     const net=netOf(k,oi);
     const sell=sellOf(k,oi);
     const abnormal=(net<0&&sell>=50);
@@ -945,7 +945,12 @@ if(!pressureKeys.length){
     const barColor=net>=0?"var(--up)":"#f85149";
     const upBar=net>0?'<div class="pbar" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
     const dnBar=net<0?'<div class="pbar-neg" style="height:'+hgt+'px;background:'+barColor+'"></div>':"";
-    return '<div class="pcol"><div class="pval" style="color:'+barColor+'">'+fmtNetK(net)+(abnormal?" ⚠️":"")+'</div><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div><div class="phour'+(abnormal?" warn":"")+'">'+hourLabel+(abnormal?" ⚠️":"")+'</div></div>';
+    /* 鐘頭標籤太闊（"M/D HH:00" 約 60px）會疊埋：每第 4 柱顯示完整日期＋鐘頭；異常賣出柱顯示短格式 "HH:00"（約 30px，唔會疊）；其餘留空。 */
+    const hourShort=k.slice(11);
+    const hourHtml=(ki%4===0)?'<div class="phour'+(abnormal?" warn":"")+'">'+hourLabel+(abnormal?" ⚠️":"")+'</div>'
+      :abnormal?'<div class="phour warn">'+hourShort+' ⚠️</div>'
+      :'<div class="phour">&nbsp;</div>';
+    return '<div class="pcol"><div class="pval" style="color:'+barColor+'">'+fmtNetK(net)+(abnormal?" ⚠️":"")+'</div><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div>'+hourHtml+'</div>';
   }).join("");
   const abn0=showKeys.filter(k=>netOf(k,0)<0&&sellOf(k,0)>=50).length;
   const abn1=showKeys.filter(k=>netOf(k,1)<0&&sellOf(k,1)>=50).length;
