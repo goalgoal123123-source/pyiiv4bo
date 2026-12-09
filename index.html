@@ -1020,7 +1020,7 @@ loadAvgPrices(wallets).then(()=>loadRestStats(m.cond,{0:all0,1:all1},mmWallets))
 if(CURRENT_COND!==m.cond)return;
 if(tp&&resGroup)loadAdjustedProfits(m.cond,resGroup,tp);
 else document.querySelectorAll("#marketDetail span.adjprof").forEach(el=>{el.textContent="";});
-if(tp)loadSpreadTrend(m.cond,trades,tp,resGroup).catch(()=>{});
+if(tp&&tp.all)loadSpreadTrend(m.cond,trades,tp.all,resGroup).catch(()=>{});
 }).catch(()=>{});
 }catch(e){box.innerHTML='<div class="detail"><div class="bar"><button class="ghost" onclick="closeMarket()">✕ 關閉</button></div><div class="err">載入市場詳情失敗：'+esc(e.message)+'</div></div>';}}
 let AVG_MAP={}; /* wallet|oi -> 均價（今個市場，每次開市場重置） */
