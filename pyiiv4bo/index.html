@@ -1333,10 +1333,13 @@ async function loadSpreadTrend(cond,trades,totProf,resGroup){
   }
   function dotsOf(key,color){
     let s="";
+    const nm=key==="adj"?"修正利潤差":"利潤差";
     for(const p of pts){
       const v=p[key];
       if(v==null)continue;
-      s+='<circle cx="'+X(p.ts).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="'+color+'" stroke="'+color+'" stroke-width="1.5"/>';
+      const cx=X(p.ts).toFixed(1),cy=Y(v).toFixed(1);
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+color+'" stroke="'+color+'" stroke-width="1.5"/>'
+        +'<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="transparent"><title>'+fmtT(p.ts)+' '+nm+' '+pct(v)+'</title></circle>';
     }
     return s;
   }
@@ -1363,7 +1366,7 @@ async function loadSpreadTrend(cond,trades,totProf,resGroup){
     if(hasAdj)html+=chartOf("adj","#22c55e","📉 修正利潤差走勢（過去 4 小時）");
     else html+='<h3 style="margin:14px 0 8px">📉 修正利潤差走勢（過去 4 小時）</h3><div class="note">修正利潤差走勢數據不足（同場其他結果市場嘅成交或持倉攞唔到，或過去 4 小時內有數嘅點少過 2 個）。</div>';
   }
-  html+='<div class="note">'+pts2.length+' 個有數嘅點（共 '+pts.length+' 個 5 分鐘點），唔插值；兩點相隔超過 15 分鐘會斷線。最新一點等於上面即時利潤差；早段點係倒序還原估算（賣出均價用持倉均價估算，官方 trades API 返唔齊）。</div>';
+  html+='<div class="note">'+pts2.length+' 個有數嘅點（共 '+pts.length+' 個 5 分鐘點），唔插值；兩點相隔超過 15 分鐘會斷線。最新一點等於上面即時利潤差；早段點係倒序還原估算（賣出均價用持倉均價估算，官方 trades API 返唔齊）。掃上每個點可睇嗰點嘅時間同百分比。</div>';
   box.innerHTML=html;
 }
 
