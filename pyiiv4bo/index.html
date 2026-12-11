@@ -1001,6 +1001,7 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div class="card"><div class="k">全市場 '+esc(oc1)+' 總 shares（'+(all1.length>=1000?'頭 1000 名持倉者合計':'全部持倉者合計')+'）</div><div class="v num">'+fmtShares(tot1)+'</div><div style="font-size:12px;color:var(--mut)">假使 '+esc(oc1)+' 勝出，派彩總額 '+fmtUSD(tot1)+'（每股賠 $1）</div><div class="cardsec"><div class="prow"><span class="pl">總潛在利潤</span><span class="pv"><span class="totprofittop" data-oi="1">計算中…</span><span class="profittick" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><div class="prow"><span class="pl">散戶總潛在利潤</span><span class="pv"><span class="totprofitret" data-oi="1">計算中…</span><span class="profittickret" data-oi="1" style="font-size:16px;font-weight:700;color:#22c55e"></span></span></div><span class="adjprof" data-oi="1">'+(resGroup?"計算中…":"")+'</span><span class="adjprofret" data-oi="1">'+(resGroup?"計算中…":"")+'</span></div></div></div>'
 +'<div class="spreadbox"><div class="prow"><span class="pl">利潤差（全部持倉者）</span><span class="pv"><span class="profitdiff">計算中…</span></span></div><div class="prow"><span class="pl">利潤差（散戶版，已濾走做市商）</span><span class="pv"><span class="profitdiffret">計算中…</span></span></div></div>'
 +'<div id="spreadtrend">載入利潤差走勢中…</div>'
++'<div id="oddstrend">載入賠率走勢中…</div>'
 +'<div class="metricbox"><div class="prow"><span class="pl" style="color:#60a5fa">散戶單邊偏好度（已濾做市商）</span><span class="pv" style="color:#60a5fa">'+prefTxt+(prefLabel?' <span style="font-size:13px;font-weight:400">'+prefLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'散戶主隊 '+fmtShares(ret0)+' 股／客隊 '+fmtShares(ret1)+' 股；已濾 '+mmWallets.size+' 個做市商錢包（雙邊持倉 '+mmBothN+' 個、高頻雙向 '+mmTwN+' 個），剔走主隊 '+fmtShares(mmRem0)+' 股／客隊 '+fmtShares(mmRem1)+' 股'+'</div></div>'
 +'<div class="metricbox"><div class="prow"><span class="pl" style="color:var(--txt)">真錢純度 ΔOI／ΔVolume（'+purityWinLabel+'）</span><span class="pv" style="color:var(--txt)">'+purityTxt+(purityLabel?' <span style="font-size:13px;font-weight:400">'+purityLabel+'</span>':'')+'</span></div><div class="metricdetail">'+'ΔOI '+(dOiSh==null?"—":(dOiSh>=0?"+":"")+fmtShares(dOiSh)+" 股（≈ "+(dOiUsd==null?"—":fmtUSD(dOiUsd))+"）")+' · ΔVolume（'+purityWinLabel+'）'+fmtUSD(dVolWin)+' · 官方 OI（priced gross）'+(oiVal==null?"—":fmtUSD(oiVal))+(oiSrc?' · ΔOI 來源：'+oiSrc:'')+(baseSnap&&chainOi==null?' · 基線 '+new Date(baseSnap.t).toLocaleString("zh-HK",{hour12:false}):"")+(purityNote?' · '+purityNote:"")+(pxChgTxt?' · '+pxChgTxt:"")+'</div></div>'
 +'<h3 style="margin:14px 0 8px">🚨 大額交易警示 <span class="status">門檻 '+fmtShares(ALERT_MIN_SHARES)+' shares · 累積 '+allAlerts.length+' 則</span> <button class="ghost" onclick="clearAlerts()">清除累積紀錄</button></h3>'
@@ -1014,8 +1015,9 @@ box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top0.map(hrow).join("")+rr0+tr0+'</table></div>'
 +'<h3 style="margin:14px 0 8px">'+esc(oc1)+' 首 20 名持倉者</h3>'
 +'<div style="overflow-x:auto"><table class="win-table">'+hhead+top1.map(hrow).join("")+rr1+tr1+'</table></div>'
-+'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最新最多 5,000 筆）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）；每張卡下面亦有「散戶總潛在利潤」，即係剔走做市商後嗰邊持倉者嘅總潛在利潤。兩張卡下面嘅綠色「利潤差（全部持倉者）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「利潤差（散戶版，已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；散戶行嘅 ✓ 跟散戶版比值（負數 → 主隊左卡散戶總潛在利潤旁，正數 → 客隊右卡旁，零 → 兩邊都無）；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。每張卡下面亦有一行「散戶修正總潛在利潤」，同一條公式但只計散戶持倉者，最低嗰個同樣有藍色 ✓；其他市場嘅散戶要另外攞成交紀錄先認到做市商，載入會慢啲，攞唔到會顯示「未能計算」。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（窗口預設 30 分鐘，靜市自動拉長到 1／2／3／6 小時，取最短夠 $100 成交嗰個窗口，窗口會喺標題標明）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；6 小時成交都少過 $100 先唔出比值。「利潤差走勢」同「修正利潤差走勢」係利潤差（同修正利潤差）過去 4 小時嘅變化，每 5 分鐘一點（藍線利潤差、綠線修正利潤差，修正版只喺勝平負結果市場有）：以而家嘅持倉＋成本做錨點，按成交紀錄逐筆倒序還原嗰陣嘅持倉＋成本再計利潤差；買入倒序減返，賣出倒序加返（賣出均價用持倉均價估算）；唔插值，兩點相隔超過 15 分鐘會斷線。最新一點等於上面即時利潤差；早段點係估算，因為 Polymarket 無伺服器存持倉快照，官方 trades API 返唔齊，唔係逐個錢包計出嚟嘅準數。'+covNote+'</div></div>';
++'<div class="note">持倉者排名來自官方 holders API；時段變化來自近期成交紀錄（最新最多 5,000 筆）。各時段總數 = 首 20 名合計 + 「其餘所有交易者」一行，兩者相加一定等於上面嘅總數。撳「更新市場數據」可重新讀取最新數據。撳交易者名可睇佢喺呢個市場嘅過往交易紀錄。「均價」係該交易者錢包喺呢個市場呢個結果嘅持倉均價（官方 positions API），查唔到會顯示「—」。「派彩總額」= 總 shares × $1（每股勝出賠 $1），即係假使呢個結果勝出要付出畀所有持倉者嘅總金額；上方兩張卡亦會顯示各邊嘅總潛在利潤（該邊全部持倉者假使勝出嘅毛利總和）；每張卡下面亦有「散戶總潛在利潤」，即係剔走做市商後嗰邊持倉者嘅總潛在利潤。兩張卡下面嘅綠色「利潤差（全部持倉者）」=（主隊總潛在利潤 − 客隊總潛在利潤）÷（主隊總潛在利潤 + 客隊總潛在利潤），即係全部潛在利潤入面有幾多係淨一邊；主隊係第一個結果（左卡），客隊係第二個結果（右卡）；正數代表主隊嗰邊總潛在利潤較大。比值係正數時，客隊（右卡）總潛在利潤數值旁邊會顯示綠色粗體 ✓；比值係負數時，✓ 就喺主隊（左卡）嗰邊；比值係零就兩邊都無 ✓。下面多一行綠色「利潤差（散戶版，已濾走做市商）」：同一條公式，但只計剔走做市商後嘅散戶持倉者；兩行嘅差距反映做市商嘅利潤分佈；散戶行嘅 ✓ 跟散戶版比值（負數 → 主隊左卡散戶總潛在利潤旁，正數 → 客隊右卡旁，零 → 兩邊都無）；散戶錢包少過 5 個會顯示「散戶樣本太少」；做市商識別係啟發式（雙邊持倉／高頻雙向），單邊持倉或 6 小時內無成交嘅莊家未必認到，所以散戶版係近似值，莊家賺幾多係用「莊家係散戶對家」嘅模型推斷，唔係直接量度。「修正總潛在利潤」只喺勝平負（或兩邊勝負）結果市場先顯示：假使嗰個結果勝出，呢個結果喺同場全部結果市場嘅勝出邊總潛在利潤之和（例如主隊勝出 = 主隊市場 Yes 邊 + 和局市場 No 邊 + 客隊市場 No 邊）；Yes 卡顯示呢個市場 Yes 勝出嗰個結果嘅修正數，No 卡顯示其餘結果嘅修正數（因為 No 勝出有兩種可能：和局或客隊勝）；讓分／大小盤等其他市場唔計入，因為賽果唔決定佢哋嘅輸贏。三個結果嘅修正總潛在利潤入面，金額最低嗰個旁邊會有藍色粗體 ✓。每張卡下面亦有一行「散戶修正總潛在利潤」，同一條公式但只計散戶持倉者，最低嗰個同樣有藍色 ✓；其他市場嘅散戶要另外攞成交紀錄先認到做市商，載入會慢啲，攞唔到會顯示「未能計算」。「潛在利潤」= 目前 Shares × (1 − 均價)，即係該交易者假使勝出嘅毛利。「其餘所有交易者」行嘅均價係其餘持倉者嘅加權平均，「總計」行嘅均價／潛在利潤係所有持倉者嘅加權平均／總和，喺背景逐個交易者查詢後填入；「其餘」行會列明共幾多名交易者、中位持倉（即係「其餘所有交易者」呢組按金額排序後，中間嗰個交易者嘅 shares），以及有幾多名未能取得均價同佢哋嘅總 shares；如有 * 號，即係部分交易者均價未能取得，按已取得股份計算。「同場總投注」= 呢場比賽全部市場嘅 trading volume 總和（包括讓分／大小盤等附屬市場）；如果成場得一個市場，唔會另外顯示。Volume 之前四句藍色提醒：「請教Gemini適合的注碼」括號內嘅參考金額 = 呢個市場 trading volume × 0.5%；籃球只參與NBA第4節、NCAAB下半場尾部，唔參與OT，且比數窄及利潤闊，+100或以下先入手；絕對值 absolute value 重要過比例 value 上嘅變化 trend。「散戶單邊偏好度」=（散戶客隊股數 − 散戶主隊股數）÷（散戶客隊股數 ＋ 散戶主隊股數），散戶 = 剔走做市商後嘅持倉者；做市商定義：同時持有雙邊（每邊 ≥100 股且細邊 ≥ 大邊 10%），或喺已讀成交窗口內高頻雙向買賣（兩邊都有成交或同一邊又買又賣，合共 ≥5 筆）。注意 Yes 總 shares 恆等於 No 總 shares（成對鑄造），未過濾前偏好度恆為 0；過濾後嘅數反映被濾走錢包嘅淨不平衡，只係啟發式估算，唔係官方分類。解讀：±20% 以內為莊家無單邊啟示；+20%～+50% 莊家輕度偏好主隊贏，+50% 以上極度偏好主隊贏；−20%～−50% 莊家輕度偏好客隊贏，−50% 以下極度偏好客隊贏。「真錢純度」= ΔOI ÷ ΔVolume（窗口預設 30 分鐘，靜市自動拉長到 1／2／3／6 小時，取最短夠 $100 成交嗰個窗口，窗口會喺標題標明）：ΔVolume 係窗口內成交 $ 總額；ΔOI 優先用鏈上 PositionSplit／PositionsMerge 即時計（一開即有數，唔使等基線），公開 RPC 全部唔通先跌返去用呢部機存嘅快照做基線（每次開市場記錄一次，搵最接近 30 分鐘前嗰個），第一次開某市場未有基線會顯示「基線收集中」；ΔOI $ = ΔOI 股數 × 窗口 Yes VWAP。≥0.7 為真錢入場，0.3–0.7 混合，<0.3 或負數為換手／平倉為主；6 小時成交都少過 $100 先唔出比值。「利潤差走勢」同「修正利潤差走勢」係利潤差（同修正利潤差）過去 4 小時嘅變化，每 5 分鐘一點（藍線利潤差、綠線修正利潤差，修正版只喺勝平負結果市場有）：以而家嘅持倉＋成本做錨點，按成交紀錄逐筆倒序還原嗰陣嘅持倉＋成本再計利潤差；買入倒序減返，賣出倒序加返（賣出均價用持倉均價估算）；唔插值，兩點相隔超過 15 分鐘會斷線。最新一點等於上面即時利潤差；早段點係估算，因為 Polymarket 無伺服器存持倉快照，官方 trades API 返唔齊，唔係逐個錢包計出嚟嘅準數。「賠率走勢」係 Polymarket 官方 Yes 價過去 4 小時（預設）嘅變化，直接問官方價格歷史 API（data-api v2 prices-history），唔受 OI 快照影響；X 軸同利潤差走勢一致，撳掣可轉過去 24 小時。'+covNote+'</div></div>';
 const wallets=[...new Set([...top0,...top1].map(h=>h.proxy_wallet).filter(Boolean))];
+if(m.tokens&&m.tokens[0])loadOddsTrend(m.cond,m.tokens[0],4).catch(()=>{});
 loadAvgPrices(wallets).then(()=>loadRestStats(m.cond,{0:all0,1:all1},mmWallets)).then(tp=>{
 if(CURRENT_COND!==m.cond)return;
 if(tp&&resGroup)loadAdjustedProfits(m.cond,resGroup,tp);
@@ -1265,6 +1267,97 @@ async function fetchWalkbackData(cond){
   if(!(sh0>0)||!(sh1>0))return null;
   return {anchor:{sh0:sh0,cost0:cost0,sh1:sh1,cost1:cost1},trades:trades};
 }
+/* 走勢圖自製懸浮提示：原生 SVG <title> 喺部份瀏覽器／手機唔彈出，改用 div 跟住滑鼠；感應圈畫喺實心點之前，實心點設 pointer-events:none，唔好冚住感應圈。 */
+function trendTipEl(){
+  let el=document.getElementById("trendtip");
+  if(!el){
+    el=document.createElement("div");
+    el.id="trendtip";
+    el.style.cssText="position:fixed;z-index:9999;pointer-events:none;display:none;background:rgba(0,0,0,.85);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;";
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function trendTipShow(e,tip){
+  const el=trendTipEl();
+  el.textContent=tip;
+  el.style.display="block";
+  trendTipMove(e);
+}
+function trendTipMove(e){
+  const el=document.getElementById("trendtip");if(!el||el.style.display==="none")return;
+  let x=(e.clientX||0)+12,y=(e.clientY||0)+14;
+  if(x+170>window.innerWidth)x=(e.clientX||0)-180;
+  if(y+40>window.innerHeight)y=(e.clientY||0)-44;
+  el.style.left=x+"px";el.style.top=y+"px";
+}
+function trendTipHide(){const el=document.getElementById("trendtip");if(el)el.style.display="none";}
+function bindTrendTips(box){
+  box.querySelectorAll("circle.tt").forEach(function(c){
+    c.addEventListener("mouseover",function(e){trendTipShow(e,c.getAttribute("data-tip")||"");});
+    c.addEventListener("mousemove",trendTipMove);
+    c.addEventListener("mouseout",trendTipHide);
+  });
+}
+/* ---------- 賠率走勢（Polymarket 官方 v2 prices-history） ----------
+   直接問官方 data-api v2 prices-history（Yes 價），唔經 OI 快照。
+   4 小時用 1 分鐘點，24 小時用 1 小時點；X 軸同利潤差走勢一致。 */
+let ODDS_HOURS=4;
+async function loadOddsTrend(cond,tokenId,hours){
+  const myCond=cond;
+  const box=document.getElementById("oddstrend");if(!box)return;
+  if(hours)ODDS_HOURS=hours;
+  const h=ODDS_HOURS;
+  const nowS=Math.floor(Date.now()/1000),fromS=nowS-h*3600;
+  const bucket=h===4?60:3600;
+  let pts=[];
+  try{
+    const d=await api("https://data-api.polymarket.com/v2/prices-history?token_id="+encodeURIComponent(tokenId)+"&start="+fromS+"&end="+nowS+"&bucketSeconds="+bucket);
+    pts=(Array.isArray(d)?d:[]).map(function(p){return {ts:p.timestamp*1000,px:+p.price};}).filter(function(p){return p.ts>0&&p.px>=0&&p.px<=1;}).sort(function(a,b){return a.ts-b.ts;});
+  }catch(e){pts=[];}
+  if(CURRENT_COND!==myCond)return;
+  const head='<h3 style="margin:14px 0 8px">📈 賠率走勢（Polymarket 官方）</h3>'
+    +'<div style="margin:4px 0 8px"><button class="ghost" onclick="loadOddsTrend(\''+myCond+'\',\''+tokenId+'\',4)">過去 4 小時</button> <button class="ghost" onclick="loadOddsTrend(\''+myCond+'\',\''+tokenId+'\',24)">過去 24 小時</button> <span class="status">現時：'+(h===4?'過去 4 小時（1 分鐘點）':'過去 24 小時（1 小時點）')+'</span></div>';
+  if(pts.length<2){box.innerHTML=head+'<div class="note">賠率走勢數據不足（Polymarket 官方價格歷史暫無數據）。</div>';return;}
+  const W=600,H=190,PL=46,PR=10,PT=12,PB=24;
+  const nowMs=Date.now(),fromMs=nowMs-h*3600*1000;
+  const X=function(ts){return PL+(Math.max(fromMs,Math.min(nowMs,ts))-fromMs)/(nowMs-fromMs)*(W-PL-PR);};
+  let mn=1,mx=0;
+  for(const p of pts){if(p.px<mn)mn=p.px;if(p.px>mx)mx=p.px;}
+  const pad=Math.max(0.02,(mx-mn)*0.2);
+  mn=Math.max(0,mn-pad);mx=Math.min(1,mx+pad);
+  if(mx-mn<0.02){mx=Math.min(1,mx+0.01);mn=Math.max(0,mx-0.02);}
+  const Y=function(v){return PT+(1-(v-mn)/(mx-mn))*(H-PT-PB);};
+  const fmtT=function(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+  const pct=function(v){return (v*100).toFixed(1)+"%";};
+  let d="";
+  for(let i=0;i<pts.length;i++){d+=(i?" L":"M")+X(pts[i].ts).toFixed(1)+" "+Y(pts[i].px).toFixed(1);}
+  const step=Math.max(1,Math.ceil(pts.length/48));
+  let dots="";
+  for(let i=0;i<pts.length;i+=step){
+    const p=pts[i];
+    const tip=fmtT(p.ts)+" Yes 價 "+pct(p.px);
+    dots+='<circle class="tt" data-tip="'+tip+'" cx="'+X(p.ts).toFixed(1)+'" cy="'+Y(p.px).toFixed(1)+'" r="9" fill="transparent"><title>'+tip+'</title></circle>'
+      +'<circle cx="'+X(p.ts).toFixed(1)+'" cy="'+Y(p.px).toFixed(1)+'" r="3" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5" pointer-events="none"/>';
+  }
+  const lastPt=pts[pts.length-1];
+  box.innerHTML=head
+    +'<div class="metricbox"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="賠率走勢">'
+    +'<line x1="'+PL+'" y1="'+Y(mx)+'" x2="'+(W-PR)+'" y2="'+Y(mx)+'" stroke="var(--line)" stroke-width="1"/>'
+    +'<line x1="'+PL+'" y1="'+Y((mx+mn)/2)+'" x2="'+(W-PR)+'" y2="'+Y((mx+mn)/2)+'" stroke="var(--line)" stroke-width="1"/>'
+    +'<line x1="'+PL+'" y1="'+Y(mn)+'" x2="'+(W-PR)+'" y2="'+Y(mn)+'" stroke="var(--line)" stroke-width="1"/>'
+    +'<text x="'+(PL-6)+'" y="'+(Y(mx)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct(mx)+'</text>'
+    +'<text x="'+(PL-6)+'" y="'+(Y((mx+mn)/2)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct((mx+mn)/2)+'</text>'
+    +'<text x="'+(PL-6)+'" y="'+(Y(mn)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct(mn)+'</text>'
+    +'<text x="'+PL+'" y="'+(H-6)+'" fill="var(--mut)" font-size="11">'+fmtT(fromMs)+'</text>'
+    +'<text x="'+(W-PR)+'" y="'+(H-6)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+fmtT(nowMs)+'</text>'
+    +'<path d="'+d+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'
+    +dots
+    +'</svg>'
+    +'<div class="prow"><span class="pl">最新（'+fmtT(lastPt.ts)+'）</span><span class="pv" style="color:var(--txt)">'+pct(lastPt.px)+'</span></div></div>'
+    +'<div class="note">賠率 = Yes 價（Polymarket 官方價格歷史，1 分鐘／1 小時點）。數據直接問官方 API，唔受 OI 快照影響。掃上圓點可睇嗰點嘅時間同價錢。</div>';
+  bindTrendTips(box);
+}
 async function loadSpreadTrend(cond,trades,totProf,resGroup){
   const box=document.getElementById("spreadtrend");
   if(!box)return;
@@ -1338,8 +1431,9 @@ async function loadSpreadTrend(cond,trades,totProf,resGroup){
       const v=p[key];
       if(v==null)continue;
       const cx=X(p.ts).toFixed(1),cy=Y(v).toFixed(1);
-      s+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+color+'" stroke="'+color+'" stroke-width="1.5"/>'
-        +'<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="transparent"><title>'+fmtT(p.ts)+' '+nm+' '+pct(v)+'</title></circle>';
+      const tip=fmtT(p.ts)+' '+nm+' '+pct(v);
+      s+='<circle class="tt" data-tip="'+tip+'" cx="'+cx+'" cy="'+cy+'" r="10" fill="transparent"><title>'+tip+'</title></circle>'
+        +'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+color+'" stroke="'+color+'" stroke-width="1.5" pointer-events="none"/>';
     }
     return s;
   }
@@ -1368,6 +1462,7 @@ async function loadSpreadTrend(cond,trades,totProf,resGroup){
   }
   html+='<div class="note">'+pts2.length+' 個有數嘅點（共 '+pts.length+' 個 5 分鐘點），唔插值；兩點相隔超過 15 分鐘會斷線。最新一點等於上面即時利潤差；早段點係倒序還原估算（賣出均價用持倉均價估算，官方 trades API 返唔齊）。掃上每個點可睇嗰點嘅時間同百分比。</div>';
   box.innerHTML=html;
+  bindTrendTips(box);
 }
 
 loadSports();
