@@ -59,6 +59,7 @@ tr:hover td{background:#1a2130}
 .metricbox .prow .pl{font-size:14px;font-weight:700}
 .pchart{display:flex;gap:2px;align-items:stretch;margin:10px 0 2px;padding:0 4px}
 .pcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pcol.nodata{opacity:.35}
 .pcol .pup{height:64px;display:flex;align-items:flex-end;justify-content:center;width:100%}
 .pcol .pbar{width:100%;max-width:12px;min-height:3px;border-radius:3px 3px 0 0}
 .pcol .pbase{height:2px;background:var(--line);width:100%}
@@ -932,7 +933,8 @@ if(!pressureKeys.length){
   pressureHtml='<h3 style="margin:14px 0 8px">📊 買賣壓力（按 5 分鐘淨買入 $）</h3><div class="note">暫無成交紀錄（掃描最近最多 5,000 筆成交）。</div>';
 }else{
   /* 顯示最近 4 小時（48 柱）：生成連續 5 分鐘時段，冇成交嘅時段補零。唔可以直接取最近 48 個有成交嘅時段——
-     有啲時段冇成交，嗰樣會將 48 柱拉長到超過 4 小時。開始點唔早過今次讀到嘅最舊成交，避免為未讀到嘅時段畫假零柱。 */
+     有啲時段冇成交，嗰樣會將 48 柱拉長到超過 4 小時。為咗同賠率／利潤差走勢圖 X 軸對齊，成 48 柱都出，
+     早過今次讀到嘅最舊成交嘅時段標為 nodata（底線較淺），零柱只代表未讀到，唔代表嗰段無成交。 */
   const fmtSlotKey=ts=>{
     const dp=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",hour12:false}).formatToParts(new Date(ts*1000));
     const oo={}; dp.forEach(pp=>{oo[pp.type]=pp.value;});
@@ -942,7 +944,7 @@ if(!pressureKeys.length){
   const nowSlotTs=Math.floor(Date.now()/1000/300)*300;
   const genKeys=[];
   for(let i=47;i>=0;i--)genKeys.push(fmtSlotKey(nowSlotTs-i*300));
-  const showKeys=genKeys.filter(k=>k>=pressureKeys[0]);
+  const showKeys=genKeys;
   const netOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.buy0-r.sell0:r.buy1-r.sell1;};
   const sellOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.sell0:r.sell1;};
   const buyOf=(k,oi)=>{const r=pressureMap[k];if(!r)return 0;return oi===0?r.buy0:r.buy1;};
@@ -957,12 +959,13 @@ if(!pressureKeys.length){
     const sell=sellOf(k,oi);
     const net=buy-sell;
     const abnormal=(net<0&&sell>=ABN_SELL_MIN);
+    const nodata=k<pressureKeys[0];
     const hBuy=Math.max(buy===0?0:3,Math.round(buy/maxAbs*64));
     const hSell=Math.max(sell===0?0:3,Math.round(sell/maxAbs*64));
     const upBar=buy>0?'<div class="pbar" style="height:'+hBuy+'px;background:var(--up)"></div>':"";
     const dnBar=sell>0?'<div class="pbar-neg" style="height:'+hSell+'px;background:#f85149"></div>':"";
-    const tip=esc(k+" "+(oi===0?oc0:oc1)+" 買入 "+fmtNetK(buy).replace(/^\+/,"")+" 賣出 "+fmtNetK(sell).replace(/^\+/,"")+" 淨買入 "+fmtNetK(net)+(abnormal?" ⚠️ 異常賣出":""));
-    return '<div class="pcol" title="'+tip+'"><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div></div>';
+    const tip=esc(k+" "+(oi===0?oc0:oc1)+" 買入 "+fmtNetK(buy).replace(/^\+/,"")+" 賣出 "+fmtNetK(sell).replace(/^\+/,"")+" 淨買入 "+fmtNetK(net)+(abnormal?" ⚠️ 異常賣出":"")+(nodata?"（未讀到成交紀錄）":""));
+    return '<div class="pcol'+(nodata?' nodata':'')+'" title="'+tip+'"><div class="pup">'+upBar+'</div><div class="pbase"></div><div class="pdn">'+dnBar+'</div></div>';
   }).join("");
   /* 數值行：只喺整點嗰柱顯示淨買入 $（連 ⚠️），其餘留空。數值每 12 格先出一次，文字闊過格會伸入左右空位，唔會撞到隔籠數值。 */
   const renderVals=oi=>showKeys.map((k,ki)=>{
@@ -990,7 +993,7 @@ if(!pressureKeys.length){
     +'<div class="pchart">'+renderBars(1)+'</div>'
     +'<div class="pvals">'+renderVals(1)+'</div>'
     +'<div class="plabels">'+renderLabels()+'</div>'
-    +'<div class="note">每柱為 5 分鐘（香港時間）：綠柱 = 買入 $（向上），紅柱 = 賣出 $（向下），有買又有賣兩種柱都會出；數值係淨買入 $ = 買入 $ − 賣出 $；兩圖共用同一比例，柱高可以直接比較；顯示 '+showKeys[0].slice(5)+' 至 '+showKeys[showKeys.length-1].slice(5)+'（共 '+showKeys.length+' 柱，4 小時內；冇成交嘅時段顯示為零）。數值每小時顯示一次，異常賣出柱有 ⚠️。⚠️ 異常賣出：該 5 分鐘該邊淨賣出且賣出 $ ≥ $4.17；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段（⚠️ 只標示整點嗰啲）。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
+    +'<div class="note">每柱為 5 分鐘（香港時間）：綠柱 = 買入 $（向上），紅柱 = 賣出 $（向下），有買又有賣兩種柱都會出；數值係淨買入 $ = 買入 $ − 賣出 $；兩圖共用同一比例，柱高可以直接比較；顯示 '+showKeys[0].slice(5)+' 至 '+showKeys[showKeys.length-1].slice(5)+'（共 '+showKeys.length+' 柱，4 小時，同賠率／利潤差走勢圖 X 軸一致；冇成交嘅時段顯示為零）。'+(pressureKeys[0]>showKeys[0]?'今次讀到嘅成交由 '+pressureKeys[0].slice(5)+' 起，之前嘅時段（底線較淺）未讀到成交紀錄，零柱唔代表嗰段無成交。':'')+'數值每小時顯示一次，異常賣出柱有 ⚠️。⚠️ 異常賣出：該 5 分鐘該邊淨賣出且賣出 $ ≥ $4.17；顯示範圍內 '+esc(oc0)+' 共 '+abn0+' 個、'+esc(oc1)+' 共 '+abn1+' 個異常賣出時段（⚠️ 只標示整點嗰啲）。數據來自今次讀到嘅成交（最新最多 5,000 筆）；注意官方 trades API 返唔齊，尤其係賣出嗰邊漏得較多，絕對買賣比例唔可信，睇相對變化為主。</div>';
 }
 box.innerHTML='<div class="detail"><h3>'+esc(m.question)+'</h3>'
 +(((m.live||evLive)&&evScore)?'<div style="font-size:18px;color:#f85149;font-weight:700;margin:2px 0 8px">🔴 即場比數：'+esc(evScore)+'</div>':'')
