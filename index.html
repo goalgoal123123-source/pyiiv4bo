@@ -1329,6 +1329,7 @@ async function loadOddsTrend(cond,tokenId,hours){
   if(mx-mn<0.02){mx=Math.min(1,mx+0.01);mn=Math.max(0,mx-0.02);}
   const Y=function(v){return PT+(1-(v-mn)/(mx-mn))*(H-PT-PB);};
   const fmtT=function(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+  const fmtD=function(ms){const d=new Date(ms);return (d.getMonth()+1)+"/"+d.getDate()+" "+fmtT(ms);};
   const pct=function(v){return (v*100).toFixed(1)+"%";};
   let d="";
   for(let i=0;i<pts.length;i++){d+=(i?" L":"M")+X(pts[i].ts).toFixed(1)+" "+Y(pts[i].px).toFixed(1);}
@@ -1349,7 +1350,7 @@ async function loadOddsTrend(cond,tokenId,hours){
     +'<text x="'+(PL-6)+'" y="'+(Y(mx)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct(mx)+'</text>'
     +'<text x="'+(PL-6)+'" y="'+(Y((mx+mn)/2)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct((mx+mn)/2)+'</text>'
     +'<text x="'+(PL-6)+'" y="'+(Y(mn)+4)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+pct(mn)+'</text>'
-    +'<text x="'+PL+'" y="'+(H-6)+'" fill="var(--mut)" font-size="11">'+fmtT(fromMs)+'</text>'
+    +'<text x="'+PL+'" y="'+(H-6)+'" fill="var(--mut)" font-size="11">'+(h===24?fmtD(fromMs):fmtT(fromMs))+'</text>'
     +'<text x="'+(W-PR)+'" y="'+(H-6)+'" fill="var(--mut)" font-size="11" text-anchor="end">'+fmtT(nowMs)+'</text>'
     +'<path d="'+d+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'
     +dots
