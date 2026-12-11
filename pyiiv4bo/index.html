@@ -430,11 +430,26 @@ async function spFetchSport(slug,maxPages,edMin,edMax){
   }
   return out;
 }
+/* 體育欄快照：右欄改由 Worker 快照（pyiiv4bo-sports）一次過攞，唔再喺瀏覽器逐個運動逐頁問 Gamma。
+   Gamma 每個請求要幾秒，18 個運動 × 多頁 sequential 攞要十幾秒甚至逾時；快照由 Worker 每 5 分鐘喺伺服器端預先攞好放 KV，
+   瀏覽器一次 fetch 約 1 秒。快照攞唔到先跌返去舊路（逐個運動問 Gamma），等舊數據都仲用到。 */
+const SPORTS_SNAP_URL="https://pyiiv4bo-sports.goalgoal123123.workers.dev/api/sports";
 async function loadSports(manual){
   if(SPORTS_LOADING)return;
   SPORTS_LOADING=true;
   const meta=$("sp-meta");if(meta)meta.textContent="載入中…";
   const now=Date.now();
+  /* 先試快照 */
+  try{
+    const r=await fetch(SPORTS_SNAP_URL);
+    if(r.ok){
+      const snap=await r.json();
+      if(snap&&Array.isArray(snap.groups)&&snap.groups.length){
+        finishSports(snap.groups, snap.ts||now);
+        return;
+      }
+    }
+  }catch(e){/* 跌返去 live Gamma */}
   const edMin=new Date(now-24*3600000).toISOString();
   const edMax=new Date(now+14*24*3600000).toISOString();
   const winStart=now-6*3600000,winEnd=now+SPORTS_DAYS*24*3600000;
@@ -478,6 +493,10 @@ async function loadSports(manual){
     items.sort(function(a,b){const la=a.live?1:0,lb=b.live?1:0;if(la!==lb)return lb-la;if(la)return (b.vol||0)-(a.vol||0);return a.startTime-b.startTime;});
     groups.push({slug:slug,label:label,items:items});
   }
+  finishSports(groups, now);
+}
+function finishSports(groups, dataTs){
+  const meta=$("sp-meta");
   SPORTS_DATA=groups;
   for(const g of groups){if(!(g.slug in SPORTS_COLLAPSED))SPORTS_COLLAPSED[g.slug]=true;}
   renderSports();
@@ -485,7 +504,7 @@ async function loadSports(manual){
   if(meta){
     const total=groups.reduce(function(n,g){return n+g.items.length;},0);
     const liveN=groups.reduce(function(n,g){return n+g.items.filter(function(x){return x.live;}).length;},0);
-    meta.textContent="共 "+total+" 場（即場 "+liveN+" 場）· "+new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+    meta.textContent="共 "+total+" 場（即場 "+liveN+" 場）· "+new Date(dataTs).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
   }
   SPORTS_LOADING=false;
 }
